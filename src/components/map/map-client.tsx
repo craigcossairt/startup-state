@@ -76,7 +76,7 @@ export function MapClient({ startups }: Props) {
         total={startups.length}
         shown={filtered.length}
       />
-      <div className="flex-1 relative">
+      <div className="relative w-full" style={{ height: "calc(100vh - 7rem)" }}>
         <UtahMap startups={filtered} selectedId={selectedId} onSelect={select} />
         <StartupSheet startup={selected} onClose={() => select(null)} />
       </div>

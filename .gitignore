@@ -57,3 +57,5 @@ Startup State Design System-handoff.zip
 .claude/local/
 
 .vercel
+*.png
+.playwright-mcp/

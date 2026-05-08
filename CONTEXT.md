@@ -1,0 +1,80 @@
+# Context — Startup State (AI Builder Day Bounty)
+
+A single, unified web app that serves Utah's startup ecosystem — both founders looking for resources and investors evaluating the ecosystem — entered for the GOED AI Builder Day bounty (submission 2026-05-09, 14:00 MT).
+
+## Glossary
+
+- **Navigator** — The personalized resource discovery experience (bounty Part 1). The headline product: helps a founder find what they need in under two minutes. Implemented as a **single-screen smart form** — all questions visible at once, the *Resource* list filters live as the user fills in fields. An AI "Ask the Navigator" affordance is layered on top, grounded by the *Persona* and the currently filtered *Resources*. Outputs a *Persona* and a curated set of *Resources*.
+- **Map** — The interactive Utah Startup Map (bounty Part 2). Investor-facing visual surface of the ecosystem. Filterable by sector, size, stage, hiring status, location.
+- **Unified app** — The single product containing both Navigator and Map, sharing a single design language, deploy, and *Persona* model. Navigator deep-links into a filtered Map view.
+- **Persona** — The structured profile produced by the Navigator. Drives both resource recommendations and Map filtering. Schema:
+  - `stage` (enum: Idea / Pre-revenue / Early revenue / Scaling / Mature) — funding/maturity journey
+  - `sector` (enum: Software / Bio-Medical / Manufacturing / Agriculture / Consumer / Energy / FinTech / Other)
+  - `region` (enum: Wasatch Front / Northern Utah / Southern Utah / Rural) — collapsed from 29 counties
+  - `community` (multi-select: Woman-owned / Veteran / Student / Multicultural / New American / None)
+  - `goal` (enum: Find funding / Get first customers / Hire / Expand internationally / Just exploring) — maps to Resource *Topic*
+  - `revenue` (enum: Pre-revenue / <$1M / $1M-$10M / $10M-$100M / $100M+ / Undisclosed) — distinct from stage
+  Six canonical test personas are defined by the bounty (Jordan, Maria, Marcus, Priya, David, Dr. Amir).
+- **Resource** — A Utah state program, service, or support offering (source: `Resources List - Builder Day.xlsx`). What the Navigator recommends. Tagged with *Topics* (primary actionable axis), *Communities* (strong differentiator), *Industries* (weak in source data — see stretch goal), *Locations* (weak in source data).
+- **Startup** — A Utah company appearing on the Map (source: `Map Data for Builder Day.xlsx`). Distinct from a Resource. Filterable by stage, sector, employees, city, hiring status, revenue (often Undisclosed).
+- **Claim flow** — The self-service mechanism by which a *Startup* creates or claims its Map listing with basic verification. **Required scope** (bounty non-negotiable). Profile fields: name, website, employees, sector, founding year, LinkedIn, description, address, hiring status, job postings, photo gallery, revenue.
+- **Verification** — A claim is verified by sending a magic link to an email at the company's website domain (e.g. to claim `alcomy.com` you need a link delivered to `<anything>@alcomy.com`). No magic-link-to-personal-email. Implemented via Supabase Auth.
+- **Audit log** — Every change to a *Startup* profile records the actor (auth user id), timestamp, before/after JSON, and the IP. Stored in a `startup_audit_log` table populated by a Postgres trigger. Mitigates the "rogue employee at a claimed company" edge case and gives GOED a paper trail.
+
+## Data quality notes
+
+- **Resources `Industries` column** is mostly noise: ~85% of rows are tagged with all 10 industries. Treated as a weak filter pending stretch-goal AI re-tagging.
+- **Resources `Locations` column** has the same problem at the county level. Collapsed to 4 regions for filtering.
+- **Map `Employees` column**: 52/224 rows have the literal date `2024-02-10` instead of a count. Treat as Undisclosed at load time.
+- **Map `Revenue`** doesn't exist in source data — schema field exists but most values are `Undisclosed` until claim flow populates them.
+
+## Tech stack
+
+- **Frontend**: Next.js 16 (App Router) + React + TypeScript + Tailwind + shadcn/ui
+- **Backend**: Supabase (Postgres, Auth, Storage)
+- **Hosting**: Vercel (preview URL per push)
+- **Map**: Mapbox GL JS via `react-map-gl@v8`, custom Studio style, supercluster, fly-to on filter change
+- **AI (user-facing chat)**: Anthropic Claude Haiku 4.5 via Vercel AI SDK — best polish for the demo
+- **AI (background re-tagging stretch)**: Anthropic Claude Sonnet 4.6 — single-provider consistency; ~$0.20 for the 213-row batch
+- **Package manager**: pnpm
+- **Repo**: github.com/craigcossairt/startup-state
+
+## Design direction
+
+**Anchor + elevate.** Use GOED brand palette and type as the floor; elevate through restraint, motion, editorial layout, depth.
+
+- Vibrant Green `#00A24C` only at moments of importance (CTAs, selected markers, key-resource highlights). Surfaces are off-white or Midnight.
+- Mulish display 56–96px tracking `-0.02em` for hero statements. Source Serif 4 italic for "human" lines (persona callouts, quotes). Source Sans 3 for body. All-caps eyebrow labels at `0.18em` tracking.
+- shadcn/ui themed via CSS variables: `--primary` = Vibrant Green; `--background` = white; `--foreground` = Midnight.
+- Motion is calm — staggered fade-ins, smooth fly-to on map. No bouncy springs.
+- Map default style is custom Mapbox Studio **dark** (projector-friendly); light variant available.
+- **Cut from the brand:** the secondary palette (purple/orange/yellow/blue) for primary surfaces. Reserved for Map sector colors only, desaturated.
+- **Hero numerals** — large Mulish numbers paired with serif italic captions for stat moments.
+
+## Cut-line policy
+
+Priority order if time runs short:
+1. Navigator polish (highest priority — solves the stated problem)
+2. Map polish + minimum-viable Claim flow (both required by bounty)
+3. AI "Ask the Navigator" grounded chat layer (innovation)
+4. **Stretch:** AI re-tagging of Resources for accurate Industry filter (Claude Sonnet 4.6)
+5. **Stretch:** Photo gallery, job postings beyond simple list, advanced verification
+6. **Stretch:** Admin UI (Supabase Studio is the fallback admin)
+7. **Stretch:** Realtime hiring-status pulse on Map
+
+## Build schedule (final)
+
+Total ~15.5 working hours. Hard submission at 2026-05-09 14:00 MT.
+
+| Phase | Window | Outcome |
+|---|---|---|
+| 0. Foundation | 16:30 → 17:30 | Next.js + Tailwind + shadcn + Supabase schema + first Vercel deploy |
+| 1. Data ingestion | 17:30 → 18:30 | Resources + Startups in Supabase, geocoded, cleaned |
+| 2. Navigator core | 18:30 → 21:30 | Smart form + matching + persona switcher + 6 working demo personas |
+| 3. Map core | 21:30 → 02:00 | Mapbox dark style + clustering + filters + slide-over + Navigator deep-link |
+| 💤 Sleep | 02:00 → 06:30 | 4.5h |
+| 4. AI chat + Claim flow | 06:30 → 09:30 | Grounded Claude chat + magic-link claim + audit log |
+| 5. Landing + polish + write-up | 09:30 → 12:30 | `/` hero + states + 1-pager + production deploy |
+| 6. Buffer + drive | 12:30 → 14:00 | Bug fixes + drive |
+
+**Conductor authority:** subagents may be dispatched in parallel for genuinely independent work (e.g., resource matching algorithm + smart form component + persona seed data during Phase 2).

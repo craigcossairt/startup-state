@@ -36,6 +36,21 @@ __pycache__/
 .venv/
 venv/
 
+# Next.js
+/.next/
+/.turbo/
+next-env.d.ts
+*.tsbuildinfo
+
+# Vercel
+.vercel
+
+# Unzipped design system (the zip itself is also gitignored)
+design-system/
+
+# Large source archives committed only as source-of-truth
+Startup State Design System-handoff.zip
+
 # Claude Code local state (keep .claude/skills, .claude/agents, etc.)
 .claude/settings.local.json
 .claude/projects/

@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+/* =============================================================
+   Startup State — brand tokens.
+   Sourced from design-system/startup-state-design-system/project/colors_and_type.css
+   Adapted to Tailwind v4 @theme conventions.
+   ============================================================= */
+
+:root {
+  /* PRIMARY */
+  --c-onyx:           #414042;
+  --c-midnight:       #0A192E;
+  --c-vibrant-green:  #00A24C;
+  --c-bright-green:   #13DF81;
+  --c-light-green:    #A3F0AE;
+
+  /* SECONDARY (sparing use; reserved for sector colors) */
+  --c-vibrant-blue:   #0021FF;
+  --c-bright-blue:    #0D9DFF;
+  --c-purple:         #8E32F5;
+  --c-platinum:       #D3D4D9;
+  --c-orange:         #FF6840;
+  --c-yellow:         #FFAD00;
+
+  /* NEUTRAL */
+  --c-white:          #FFFFFF;
+  --c-off-white:      #F6F7F8;
+  --c-rule:           #E4E5E7;
+  --c-muted:          #6B6C70;
+
+  /* SEMANTIC ROLES */
+  --background:       var(--c-white);
+  --background-alt:   #F2F3F4;
+  --background-dark:  var(--c-midnight);
+  --foreground:       var(--c-onyx);
+  --foreground-on-dark: var(--c-white);
+  --foreground-muted: var(--c-muted);
+  --primary:          var(--c-vibrant-green);
+  --primary-hover:    #008B40;
+  --accent:           var(--c-bright-green);
+  --accent-soft:      var(--c-light-green);
+  --border:           var(--c-rule);
+  --border-strong:    var(--c-onyx);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(10,25,46,.06), 0 1px 3px rgba(10,25,46,.08);
+  --shadow-md: 0 4px 12px rgba(10,25,46,.08), 0 2px 4px rgba(10,25,46,.06);
+  --shadow-lg: 0 16px 40px rgba(10,25,46,.12), 0 4px 12px rgba(10,25,46,.06);
+
+  --tracking-eyebrow: 0.18em;
+  --tracking-tight:   -0.02em;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-alt: var(--background-alt);
+  --color-background-dark: var(--background-dark);
+  --color-foreground: var(--foreground);
+  --color-foreground-on-dark: var(--foreground-on-dark);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-onyx: var(--c-onyx);
+  --color-midnight: var(--c-midnight);
+  --color-vibrant-green: var(--c-vibrant-green);
+  --color-bright-green: var(--c-bright-green);
+  --color-light-green: var(--c-light-green);
+  --color-platinum: var(--c-platinum);
+  --color-off-white: var(--c-off-white);
+
+  /* sector palette — used for map markers */
+  --color-sector-software: #00A24C;
+  --color-sector-fintech:  #0D9DFF;
+  --color-sector-bio:      #8E32F5;
+  --color-sector-consumer: #FF6840;
+  --color-sector-security: #FFAD00;
+  --color-sector-energy:   #13DF81;
+  --color-sector-marketplaces: #0021FF;
+  --color-sector-other:    #6B6C70;
+
+  --font-display: var(--font-mulish), "Helvetica Neue", Arial, sans-serif;
+  --font-sans:    var(--font-source-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-serif:   var(--font-source-serif), Georgia, serif;
+}
+
+html, body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-source-sans), "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Editorial defaults */
+.eyebrow {
+  font-family: var(--font-mulish), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  font-size: 0.75rem;
+  color: var(--foreground-muted);
+}
+
+.h-display {
+  font-family: var(--font-mulish), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.05;
+}
+
+.serif-italic {
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Map marker pulse animation (used by the realtime stretch) */
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(0,162,76, .6); }
+  70%  { box-shadow: 0 0 0 16px rgba(0,162,76, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,162,76, 0); }
+}
+.pulse-marker {
+  animation: pulse-ring 1.6s cubic-bezier(.2,.6,.2,1) infinite;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.mapboxgl-canvas { outline: none; }
+.mapboxgl-ctrl-attrib { font-size: 10px; }

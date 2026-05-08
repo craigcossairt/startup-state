@@ -1,0 +1,42 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Office temporary / lock files (created when an .xlsx/.docx is open)
+~$*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*.code-workspace
+.history/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+logs/
+
+# Common build artifacts / dependency dirs
+node_modules/
+dist/
+build/
+out/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Claude Code local state (keep .claude/skills, .claude/agents, etc.)
+.claude/settings.local.json
+.claude/projects/
+.claude/local/

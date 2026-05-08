@@ -16,6 +16,7 @@ import { Nav } from "@/components/nav";
 import { PersonaSwitcher } from "./persona-switcher";
 import { SmartForm } from "./smart-form";
 import { ResourceList } from "./resource-list";
+import { AskPanel } from "./ask-panel";
 import { Button } from "@/components/ui/button";
 
 type Props = { resources: Resource[] };
@@ -114,6 +115,12 @@ export function NavigatorClient({ resources }: Props) {
           <ResourceList scored={scored} />
         </section>
       </main>
+
+      <AskPanel
+        persona={persona}
+        topResources={scored.filter((s) => s.score > 0).slice(0, 25)}
+        demoName={DEMO_PERSONAS.find((d) => d.id === activeDemoId)?.name}
+      />
     </>
   );
 }

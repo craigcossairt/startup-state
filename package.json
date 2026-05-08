@@ -16,6 +16,8 @@
     ]
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^3.0.76",
+    "@ai-sdk/react": "^3.0.178",
     "@anthropic-ai/sdk": "^0.95.1",
     "@radix-ui/react-checkbox": "^1.3.3",
     "@radix-ui/react-dialog": "^1.1.15",

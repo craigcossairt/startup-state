@@ -1,0 +1,464 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - link "SS Startup State Utah" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e5]: SS
+        - generic [ref=e6]: Startup State
+        - generic [ref=e7]: Utah
+      - navigation [ref=e8]:
+        - link "Navigator" [ref=e9] [cursor=pointer]:
+          - /url: /navigator
+        - link "Map" [ref=e10] [cursor=pointer]:
+          - /url: /map
+        - button "Switch demo persona" [ref=e11]:
+          - img [ref=e12]
+          - generic [ref=e15]: Demo as
+          - generic [ref=e16]: yourself
+          - generic [ref=e17]: ▾
+  - main [ref=e18]:
+    - complementary [ref=e19]:
+      - generic [ref=e21]:
+        - generic [ref=e22]:
+          - paragraph [ref=e23]: Tell us about you
+          - button "Reset" [ref=e24]
+        - generic [ref=e25]:
+          - generic [ref=e26]: Where are you in your journey?
+          - combobox [ref=e27]:
+            - generic: Idea
+            - img [ref=e28]
+        - generic [ref=e30]:
+          - generic [ref=e31]: Your top goal right now
+          - combobox [ref=e32]:
+            - generic: Just exploring
+            - img [ref=e33]
+        - generic [ref=e35]:
+          - generic [ref=e36]:
+            - generic [ref=e37]: Sector
+            - combobox [ref=e38]:
+              - generic: Other
+              - img [ref=e39]
+          - generic [ref=e41]:
+            - generic [ref=e42]: Region
+            - combobox [ref=e43]:
+              - generic: Wasatch Front
+              - img [ref=e44]
+        - generic [ref=e46]:
+          - generic [ref=e47]: Annual revenue
+          - combobox [ref=e48]:
+            - generic: Pre-revenue
+            - img [ref=e49]
+        - generic [ref=e51]:
+          - generic [ref=e52]:
+            - text: Identity & community
+            - paragraph [ref=e53]: We surface community-specific resources when you self-identify.
+          - generic [ref=e54]:
+            - generic [ref=e55] [cursor=pointer]:
+              - checkbox "Woman-owned" [ref=e56]
+              - generic [ref=e57]: Woman-owned
+            - generic [ref=e58] [cursor=pointer]:
+              - checkbox "Veteran" [ref=e59]
+              - generic [ref=e60]: Veteran
+            - generic [ref=e61] [cursor=pointer]:
+              - checkbox "Student" [ref=e62]
+              - generic [ref=e63]: Student
+            - generic [ref=e64] [cursor=pointer]:
+              - checkbox "Multicultural" [ref=e65]
+              - generic [ref=e66]: Multicultural
+            - generic [ref=e67] [cursor=pointer]:
+              - checkbox "New American" [ref=e68]
+              - generic [ref=e69]: New American
+    - generic [ref=e70]:
+      - generic [ref=e71]:
+        - paragraph [ref=e72]: Recommended for you
+        - heading "Personalized resources" [level=1] [ref=e73]
+        - paragraph [ref=e74]: A idea-stage founder focused on just exploring.
+      - link "View matching startups on the map" [ref=e76] [cursor=pointer]:
+        - /url: /map?
+        - text: View matching startups on the map
+        - img [ref=e77]
+      - generic [ref=e79]:
+        - paragraph [ref=e80]: Showing 24 of 174 matched · 213 total in the directory
+        - list [ref=e81]:
+          - listitem [ref=e82]:
+            - article [ref=e83]:
+              - generic [ref=e84]:
+                - heading "Utah Digital Entertainment Network" [level=3] [ref=e85]
+                - 'generic "Match score: 8.0" [ref=e86]': "80"
+              - paragraph [ref=e87]: The Utah Digital Entertainment Network (UDEN) is a nonprofit, voluntary trade group dedicated to uniting and promoting Utah's digital entertainment industry, encompassing film, gaming, education, and technology sectors. Founded and operated…
+              - generic [ref=e88]:
+                - generic [ref=e89]: For just exploring
+                - generic [ref=e90]: Other focus
+              - generic [ref=e91]:
+                - link "Visit" [ref=e92] [cursor=pointer]:
+                  - /url: https://utahden.org/
+                  - img [ref=e93]
+                  - text: Visit
+                - link "info@utahden.org" [ref=e97] [cursor=pointer]:
+                  - /url: mailto:info@utahden.org
+                  - img [ref=e98]
+                  - text: info@utahden.org
+          - listitem [ref=e101]:
+            - article [ref=e102]:
+              - generic [ref=e103]:
+                - heading "1 Million Cups (Salt Lake)" [level=3] [ref=e104]
+                - 'generic "Match score: 7.2" [ref=e105]': "72"
+              - paragraph [ref=e106]: The 1 Million Cups program in Salt Lake City fosters a supportive entrepreneurial community, connecting local entrepreneurs to resources and networking opportunities. Hosted weekly, the program encourages open dialogue about business challe…
+              - generic [ref=e108]: For just exploring
+              - generic [ref=e109]:
+                - link "Visit" [ref=e110] [cursor=pointer]:
+                  - /url: https://1mcslc.com/
+                  - img [ref=e111]
+                  - text: Visit
+                - link "saltlake@1millioncups.com" [ref=e115] [cursor=pointer]:
+                  - /url: mailto:saltlake@1millioncups.com
+                  - img [ref=e116]
+                  - text: saltlake@1millioncups.com
+          - listitem [ref=e119]:
+            - article [ref=e120]:
+              - generic [ref=e121]:
+                - heading "Business Resource Center - Davis Tech College" [level=3] [ref=e122]
+                - 'generic "Match score: 7.2" [ref=e123]': "72"
+              - paragraph [ref=e124]: The Business Resource Center (BRC) at Davis Technical College is an essential partner for business owners and entrepreneurs striving to succeed. Whether you’re launching a new venture or looking to grow an existing business, we provide the …
+              - generic [ref=e126]: For just exploring
+              - generic [ref=e127]:
+                - link "Visit" [ref=e128] [cursor=pointer]:
+                  - /url: https://brc.davistech.edu/
+                  - img [ref=e129]
+                  - text: Visit
+                - link "brc@davistech.edu" [ref=e133] [cursor=pointer]:
+                  - /url: mailto:brc@davistech.edu
+                  - img [ref=e134]
+                  - text: brc@davistech.edu
+          - listitem [ref=e137]:
+            - article [ref=e138]:
+              - generic [ref=e139]:
+                - heading "The Mill Entrepreneurship Center" [level=3] [ref=e140]
+                - 'generic "Match score: 7.2" [ref=e141]': "72"
+              - paragraph [ref=e142]: The Mill is the home of the American dream. This is the place where entrepreneurs come to learn, network, and scale their businesses. Discover how our business incubator can help you expand your business.
+              - generic [ref=e144]: For just exploring
+              - generic [ref=e145]:
+                - link "Visit" [ref=e146] [cursor=pointer]:
+                  - /url: https://themillatslcc.com/
+                  - img [ref=e147]
+                  - text: Visit
+                - link "info@themillatmiller.com" [ref=e151] [cursor=pointer]:
+                  - /url: mailto:info@themillatmiller.com
+                  - img [ref=e152]
+                  - text: info@themillatmiller.com
+          - listitem [ref=e155]:
+            - article [ref=e156]:
+              - generic [ref=e157]:
+                - heading "University of Utah Lassonde Entrepreneurship Institute" [level=3] [ref=e158]
+                - 'generic "Match score: 7.2" [ref=e159]': "72"
+              - paragraph [ref=e160]: The Lassonde Entrepreneur Institute at the University of Utah is a nationally recognized hub for entrepreneurship and innovation. It offers a wide range of programs, including workshops, grants, competitions, and residential experiences at …
+              - generic [ref=e162]: For just exploring
+              - generic [ref=e163]:
+                - link "Visit" [ref=e164] [cursor=pointer]:
+                  - /url: https://lassonde.utah.edu/
+                  - img [ref=e165]
+                  - text: Visit
+                - link "lassonde@utah.edu" [ref=e169] [cursor=pointer]:
+                  - /url: mailto:lassonde@utah.edu
+                  - img [ref=e170]
+                  - text: lassonde@utah.edu
+          - listitem [ref=e173]:
+            - article [ref=e174]:
+              - generic [ref=e175]:
+                - heading "Salt Lake Community College (SLCC) - The Mill" [level=3] [ref=e176]
+                - 'generic "Match score: 6.9" [ref=e177]': "69"
+              - paragraph [ref=e178]: The Mill is the home of the American dream. This is the place where entrepreneurs come to learn, network, and scale their businesses. Discover how our business incubator can help you expand your business.
+              - generic [ref=e180]: For just exploring
+              - generic [ref=e181]:
+                - link "Visit" [ref=e182] [cursor=pointer]:
+                  - /url: https://themillatslcc.com/
+                  - img [ref=e183]
+                  - text: Visit
+                - link "info@themillatmiller.com" [ref=e187] [cursor=pointer]:
+                  - /url: mailto:info@themillatmiller.com
+                  - img [ref=e188]
+                  - text: info@themillatmiller.com
+          - listitem [ref=e191]:
+            - article [ref=e192]:
+              - generic [ref=e193]:
+                - heading "1MC Salt Lake" [level=3] [ref=e194]
+                - 'generic "Match score: 6.5" [ref=e195]': "65"
+              - paragraph [ref=e196]: A Supportive Business & Startup Community in Salt Lake City 1MC Salt Lake is a weekly event for founders, entrepreneurs, and small business owners. The weekly event is an educational experience for both the audience and presenters.
+              - generic [ref=e198]: For just exploring
+              - generic [ref=e199]:
+                - link "Visit" [ref=e200] [cursor=pointer]:
+                  - /url: http://www.1mcslc.com
+                  - img [ref=e201]
+                  - text: Visit
+                - link "Robert@1mcslc.com" [ref=e205] [cursor=pointer]:
+                  - /url: mailto:Robert@1mcslc.com
+                  - img [ref=e206]
+                  - text: Robert@1mcslc.com
+          - listitem [ref=e209]:
+            - article [ref=e210]:
+              - generic [ref=e211]:
+                - heading "Salt Lake City Office Space for Rent" [level=3] [ref=e212]
+                - 'generic "Match score: 6.5" [ref=e213]': "65"
+              - paragraph [ref=e214]: Offices.co offers fully furnished executive suites, professionally equipped office space, and cost-effective shared workspaces and corporate real estate in 143 cities across the USA, including in and around Salt Lake City. The available off…
+              - generic [ref=e216]: For just exploring
+              - generic [ref=e217]:
+                - link "Visit" [ref=e218] [cursor=pointer]:
+                  - /url: https://offices.co/usa/salt-lake-city/
+                  - img [ref=e219]
+                  - text: Visit
+                - link "info@offices.co" [ref=e223] [cursor=pointer]:
+                  - /url: mailto:info@offices.co
+                  - img [ref=e224]
+                  - text: info@offices.co
+          - listitem [ref=e227]:
+            - article [ref=e228]:
+              - generic [ref=e229]:
+                - heading "1 Million Cups (Orem)" [level=3] [ref=e230]
+                - 'generic "Match score: 6.3" [ref=e231]': "63"
+              - paragraph [ref=e232]: 1 Million Cups is a national program that supports local entrepreneurs by providing a platform to present their ideas, share feedback, and connect with a community of like-minded individuals. The Orem chapter, hosted weekly at the UVU Busin…
+              - generic [ref=e234]: For just exploring
+              - generic [ref=e235]:
+                - link "Visit" [ref=e236] [cursor=pointer]:
+                  - /url: https://www.1millioncups.com/s/account/0014W00002AqQfKQAV/orem-ut
+                  - img [ref=e237]
+                  - text: Visit
+                - link "provo@1millioncups.com" [ref=e241] [cursor=pointer]:
+                  - /url: mailto:provo@1millioncups.com
+                  - img [ref=e242]
+                  - text: provo@1millioncups.com
+          - listitem [ref=e245]:
+            - article [ref=e246]:
+              - generic [ref=e247]:
+                - heading "Brigham Young University (BYU) - Rollins Center" [level=3] [ref=e248]
+                - 'generic "Match score: 6.3" [ref=e249]': "63"
+              - paragraph [ref=e250]: The Rollins Center for Entrepreneurship & Technology at Brigham Young University's Marriott School of Business fosters student innovation and business creation through mentorship, competitions, and experiential learning. It offers resources…
+              - generic [ref=e252]: For just exploring
+              - generic [ref=e253]:
+                - link "Visit" [ref=e254] [cursor=pointer]:
+                  - /url: https://marriott.byu.edu/cet/
+                  - img [ref=e255]
+                  - text: Visit
+                - link "cet@byu.edu" [ref=e259] [cursor=pointer]:
+                  - /url: mailto:cet@byu.edu
+                  - img [ref=e260]
+                  - text: cet@byu.edu
+          - listitem [ref=e263]:
+            - article [ref=e264]:
+              - generic [ref=e265]:
+                - 'heading "EVENT: Business Forward" [level=3] [ref=e266]'
+                - 'generic "Match score: 6.3" [ref=e267]': "63"
+              - paragraph [ref=e268]: Utah Business Forward is a premier conference tailored for executives seeking actionable strategies to advance their businesses. Attendees will benefit from insights shared by industry experts, in areas of acquisitions, AI, branding, entrep…
+              - generic [ref=e270]: For just exploring
+              - link "Visit" [ref=e272] [cursor=pointer]:
+                - /url: https://forward.utahbusiness.com/
+                - img [ref=e273]
+                - text: Visit
+          - listitem [ref=e277]:
+            - article [ref=e278]:
+              - generic [ref=e279]:
+                - heading "iHub" [level=3] [ref=e280]
+                - 'generic "Match score: 6.3" [ref=e281]': "63"
+              - paragraph [ref=e282]: The Innovation Hub of Utah County (iHub), established in 2023, is a nonprofit incubator dedicated to assisting young entrepreneurs in Utah County. Located at 389 1300 W, Pleasant Grove, UT 84062, iHub serves as a central resource center for…
+              - generic [ref=e284]: For just exploring
+              - link "Visit" [ref=e286] [cursor=pointer]:
+                - /url: https://www.ihubutah.org/
+                - img [ref=e287]
+                - text: Visit
+          - listitem [ref=e291]:
+            - article [ref=e292]:
+              - generic [ref=e293]:
+                - heading "Utah Native American Chamber of Commerce" [level=3] [ref=e294]
+                - 'generic "Match score: 6.3" [ref=e295]': "63"
+              - paragraph [ref=e296]: The Utah Native American Chamber of Commerce, based in Salt Lake City, is dedicated to empowering Native American entrepreneurs and fostering the prosperity of Indigenous businesses across Utah. As a non-profit organization, it provides a p…
+              - generic [ref=e298]: For just exploring
+              - generic [ref=e299]:
+                - link "Visit" [ref=e300] [cursor=pointer]:
+                  - /url: https://www.utncoc.com/
+                  - img [ref=e301]
+                  - text: Visit
+                - link "info@utncoc.com" [ref=e305] [cursor=pointer]:
+                  - /url: mailto:info@utncoc.com
+                  - img [ref=e306]
+                  - text: info@utncoc.com
+          - listitem [ref=e309]:
+            - article [ref=e310]:
+              - generic [ref=e311]:
+                - heading "Utah Valley University (UVU) Entrepreneur Institute" [level=3] [ref=e312]
+                - 'generic "Match score: 6.3" [ref=e313]': "63"
+              - paragraph [ref=e314]: The Entrepreneurship Institute at Utah Valley University's Woodbury School of Business empowers students to become revenue-generating entrepreneurs by graduation. It connects students with expert mentors and offers hands-on, industry-specif…
+              - generic [ref=e316]: For just exploring
+              - generic [ref=e317]:
+                - link "Visit" [ref=e318] [cursor=pointer]:
+                  - /url: https://www.uvu.edu/woodbury/entrepreneurship/
+                  - img [ref=e319]
+                  - text: Visit
+                - link "einstitute@uvu.edu" [ref=e323] [cursor=pointer]:
+                  - /url: mailto:einstitute@uvu.edu
+                  - img [ref=e324]
+                  - text: einstitute@uvu.edu
+          - listitem [ref=e327]:
+            - article [ref=e328]:
+              - generic [ref=e329]:
+                - heading "Utah Valley University Innovation Center/Academy" [level=3] [ref=e330]
+                - 'generic "Match score: 6.3" [ref=e331]': "63"
+              - paragraph [ref=e332]: The UVU Innovation Academy fosters a hands-on learning environment where students collaborate on real-world projects, gaining professional skills while addressing industry challenges. It serves as a hub for creativity and entrepreneurship, …
+              - generic [ref=e334]: For just exploring
+              - generic [ref=e335]:
+                - link "Visit" [ref=e336] [cursor=pointer]:
+                  - /url: https://www.uvu.edu/innovation/
+                  - img [ref=e337]
+                  - text: Visit
+                - link "bgodoy@uvu.edu" [ref=e341] [cursor=pointer]:
+                  - /url: mailto:bgodoy@uvu.edu
+                  - img [ref=e342]
+                  - text: bgodoy@uvu.edu
+          - listitem [ref=e345]:
+            - article [ref=e346]:
+              - generic [ref=e347]:
+                - heading "Indie Square" [level=3] [ref=e348]
+                - 'generic "Match score: 6.2" [ref=e349]': "62"
+              - paragraph [ref=e350]: Indie Square, established in 2024 and located at 141 East 5600 South, Suite 300, in Murray, Utah, is a mission-driven coworking space and event venue dedicated to supporting the state's nonprofit community. By offering affordable office spa…
+              - generic [ref=e351]:
+                - generic [ref=e352]: For just exploring
+                - generic [ref=e353]: Other focus
+              - generic [ref=e354]:
+                - link "Visit" [ref=e355] [cursor=pointer]:
+                  - /url: https://www.indiesquare.org/
+                  - img [ref=e356]
+                  - text: Visit
+                - link "community@indiesquare.org" [ref=e360] [cursor=pointer]:
+                  - /url: mailto:community@indiesquare.org
+                  - img [ref=e361]
+                  - text: community@indiesquare.org
+          - listitem [ref=e364]:
+            - article [ref=e365]:
+              - generic [ref=e366]:
+                - heading "Small Business Development Center (SBDC)" [level=3] [ref=e367]
+                - 'generic "Match score: 6.2" [ref=e368]': "62"
+              - paragraph [ref=e369]: The Utah Small Business Development Centers (SBDC) provide business owners and entrepreneurs with confidential consultations, training, and resources to help them start, grow, and transition their businesses. They offer free or low-cost tra…
+              - generic [ref=e371]: For just exploring
+              - generic [ref=e372]:
+                - link "Visit" [ref=e373] [cursor=pointer]:
+                  - /url: https://utahsbdc.org/
+                  - img [ref=e374]
+                  - text: Visit
+                - link "mike.finnerty@usu.edu" [ref=e378] [cursor=pointer]:
+                  - /url: mailto:mike.finnerty@usu.edu
+                  - img [ref=e379]
+                  - text: mike.finnerty@usu.edu
+          - listitem [ref=e382]:
+            - article [ref=e383]:
+              - generic [ref=e384]:
+                - heading "StartUp State" [level=3] [ref=e385]
+                - 'generic "Match score: 6.2" [ref=e386]': "62"
+              - paragraph [ref=e387]: The Utah Governor's Office of Economic Opportunity's Startup State Initiative celebrates, inspires, and empowers Utah entrepreneurs and those who support them. It consists of a statewide entrepreneurship brand and business resource portal b…
+              - generic [ref=e389]: For just exploring
+              - generic [ref=e390]:
+                - link "Visit" [ref=e391] [cursor=pointer]:
+                  - /url: https://startup.utah.gov/
+                  - img [ref=e392]
+                  - text: Visit
+                - link "startup@utah.gov" [ref=e396] [cursor=pointer]:
+                  - /url: mailto:startup@utah.gov
+                  - img [ref=e397]
+                  - text: startup@utah.gov
+          - listitem [ref=e400]:
+            - article [ref=e401]:
+              - generic [ref=e402]:
+                - heading "Atwood Innovation Plaza" [level=3] [ref=e403]
+                - 'generic "Match score: 6.0" [ref=e404]': "60"
+              - paragraph [ref=e405]: The Utah Tech Innovation Center, also known as Innovation Plaza, is a hub for fostering entrepreneurship and innovation. It provides resources like a makerspace, business guidance, and collaborative opportunities to help students, faculty, …
+              - generic [ref=e407]: For just exploring
+              - generic [ref=e408]:
+                - link "Visit" [ref=e409] [cursor=pointer]:
+                  - /url: https://innovation.utahtech.edu/
+                  - img [ref=e410]
+                  - text: Visit
+                - link "businesshelp@utahtech.edu" [ref=e414] [cursor=pointer]:
+                  - /url: mailto:businesshelp@utahtech.edu
+                  - img [ref=e415]
+                  - text: businesshelp@utahtech.edu
+          - listitem [ref=e418]:
+            - article [ref=e419]:
+              - generic [ref=e420]:
+                - heading "Business Resource Center - Utah Tech University" [level=3] [ref=e421]
+                - 'generic "Match score: 6.0" [ref=e422]': "60"
+              - paragraph [ref=e423]: The Business Resource Center at Utah Tech University, sponsored by Zions Bank, offers NO-COST business consultations and services to help you launch or grow your business. As a one-stop shop for all your business needs, you can meet with ou…
+              - generic [ref=e425]: For just exploring
+              - generic [ref=e426]:
+                - link "Visit" [ref=e427] [cursor=pointer]:
+                  - /url: https://innovation.utahtech.edu/business-resource-center-at-dsu/
+                  - img [ref=e428]
+                  - text: Visit
+                - link "businesshelp@utahtech.edu" [ref=e432] [cursor=pointer]:
+                  - /url: mailto:businesshelp@utahtech.edu
+                  - img [ref=e433]
+                  - text: businesshelp@utahtech.edu
+          - listitem [ref=e436]:
+            - article [ref=e437]:
+              - generic [ref=e438]:
+                - heading "Business Technical Assistance Center" [level=3] [ref=e439]
+                - 'generic "Match score: 6.0" [ref=e440]': "60"
+              - paragraph [ref=e441]: The Business & Technical Assistance Center (BTAC), located in Price, Utah, offers coworking spaces, business incubation services, and resources for entrepreneurs. With amenities like fiber internet, 24-hour access, commercial kitchen rental…
+              - generic [ref=e443]: For just exploring
+              - generic [ref=e444]:
+                - link "Visit" [ref=e445] [cursor=pointer]:
+                  - /url: https://www.btac.business/
+                  - img [ref=e446]
+                  - text: Visit
+                - link "info@btac.business" [ref=e450] [cursor=pointer]:
+                  - /url: mailto:info@btac.business
+                  - img [ref=e451]
+                  - text: info@btac.business
+          - listitem [ref=e454]:
+            - article [ref=e455]:
+              - generic [ref=e456]:
+                - heading "Escalante City Innovation Center" [level=3] [ref=e457]
+                - 'generic "Match score: 6.0" [ref=e458]': "60"
+              - paragraph [ref=e459]: The Escalante City Innovation Center in Utah provides furnished private offices tailored for remote workers, each equipped with dual monitors and laptop docking stations. The center also features a spacious meeting room with a conference ta…
+              - generic [ref=e461]: For just exploring
+              - generic [ref=e462]:
+                - link "Visit" [ref=e463] [cursor=pointer]:
+                  - /url: https://www.escalantecity-utah.com/services/escalante-city-innovation-center/
+                  - img [ref=e464]
+                  - text: Visit
+                - link "ssteed@escalantecity.com" [ref=e468] [cursor=pointer]:
+                  - /url: mailto:ssteed@escalantecity.com
+                  - img [ref=e469]
+                  - text: ssteed@escalantecity.com
+          - listitem [ref=e472]:
+            - article [ref=e473]:
+              - generic [ref=e474]:
+                - 'heading "EVENT: Grand Summit Moab" [level=3] [ref=e475]'
+                - 'generic "Match score: 6.0" [ref=e476]': "60"
+              - paragraph [ref=e477]: The Grand Summit Moab is an annual business conference held in Moab, Utah, bringing together regional business owners and stakeholders to discuss the area's economic future. The event features keynote speakers, panel discussions, and breako…
+              - generic [ref=e479]: For just exploring
+              - generic [ref=e480]:
+                - link "Visit" [ref=e481] [cursor=pointer]:
+                  - /url: https://www.grandsummitmoab.com/
+                  - img [ref=e482]
+                  - text: Visit
+                - link "Nicole@powerhouse.events" [ref=e486] [cursor=pointer]:
+                  - /url: mailto:Nicole@powerhouse.events
+                  - img [ref=e487]
+                  - text: Nicole@powerhouse.events
+          - listitem [ref=e490]:
+            - article [ref=e491]:
+              - generic [ref=e492]:
+                - 'heading "EVENT: Mountain West Capital Network" [level=3] [ref=e493]'
+                - 'generic "Match score: 6.0" [ref=e494]': "60"
+              - paragraph [ref=e495]: MountainWest Capital Network (MWCN) is Utah's premier business networking organization dedicated to supporting entrepreneurial success and facilitating the flow of financial, intellectual, and human capital. MWCN hosts signature events such…
+              - generic [ref=e497]: For just exploring
+              - generic [ref=e498]:
+                - link "Visit" [ref=e499] [cursor=pointer]:
+                  - /url: https://www.mwcn.org/
+                  - img [ref=e500]
+                  - text: Visit
+                - link "info@mwcn.org" [ref=e504] [cursor=pointer]:
+                  - /url: mailto:info@mwcn.org
+                  - img [ref=e505]
+                  - text: info@mwcn.org
+        - button "Show 24 more matched →" [ref=e508]
+        - group [ref=e509]:
+          - generic "39 more resources in the directory (lower relevance)" [ref=e510] [cursor=pointer]
+  - alert [ref=e511]

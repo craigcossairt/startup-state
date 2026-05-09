@@ -63,6 +63,9 @@ export function Nav({ children }: { children?: React.ReactNode }) {
           <NavLink href="/news" active={pathname.startsWith("/news")}>
             News
           </NavLink>
+          <NavLink href="/swag" active={pathname.startsWith("/swag")}>
+            Swag
+          </NavLink>
           <a
             href="https://business.utah.gov/events/list/?tribe_eventcategory%5B0%5D=2732"
             target="_blank"

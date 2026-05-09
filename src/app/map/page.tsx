@@ -10,7 +10,7 @@ async function fetchStartups(): Promise<Startup[]> {
   const { data, error } = await supabase
     .from("startups")
     .select(
-      "id, slug, name, website, linkedin_url, description, full_address, city, region, lat, lng, sector, stage, employees_bucket, revenue_bucket, founding_year, is_hiring, logo_url"
+      "id, slug, name, website, linkedin_url, description, full_address, city, region, lat, lng, sector, stage, employees_bucket, revenue_bucket, founding_year, is_hiring, careers_url, logo_url"
     )
     .order("name");
   if (error) {

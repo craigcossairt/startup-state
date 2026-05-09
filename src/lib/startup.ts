@@ -21,6 +21,7 @@ export type Startup = {
   revenue_bucket: RevenueEnum;
   founding_year: number | null;
   is_hiring: boolean;
+  careers_url: string | null;
   logo_url: string | null;
 };
 

@@ -128,6 +128,16 @@ function Body({ startup, onClose }: { startup: Startup; onClose: () => void }) {
               Hiring
             </Badge>
           )}
+          {startup.careers_url && (
+            <a
+              href={startup.careers_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              View open roles →
+            </a>
+          )}
         </div>
       </div>
 

@@ -54,6 +54,7 @@ export function EditProfileForm({ startup }: Props) {
     revenue_bucket: startup.revenue_bucket,
     founding_year: startup.founding_year ?? null,
     is_hiring: startup.is_hiring,
+    careers_url: startup.careers_url ?? "",
   }));
 
   const [status, setStatus] = React.useState<
@@ -74,6 +75,7 @@ export function EditProfileForm({ startup }: Props) {
       linkedin_url: form.linkedin_url.trim() || null,
       description: form.description.trim() || null,
       full_address: form.full_address.trim() || null,
+      careers_url: form.careers_url.trim() || null,
       founding_year: form.founding_year ? Number(form.founding_year) : null,
     };
     const { error } = await supabase
@@ -226,10 +228,20 @@ export function EditProfileForm({ startup }: Props) {
         <div>
           <p className="text-sm font-semibold">Currently hiring</p>
           <p className="text-xs text-foreground-muted">
-            Toggling this on will pulse your marker on the investor map.
+            When on, your marker shows a green halo on the investor map.
           </p>
         </div>
       </label>
+
+      {form.is_hiring && (
+        <Field label="Careers / job postings URL">
+          <Input
+            value={form.careers_url}
+            onChange={(e) => set("careers_url", e.target.value)}
+            placeholder="https://yourcompany.com/careers"
+          />
+        </Field>
+      )}
 
       {errorMessage && <p className="text-xs text-red-600">{errorMessage}</p>}
 

@@ -134,6 +134,7 @@ export function UtahMap({ startups, selectedId, onSelect }: Props) {
       >
         <Layer {...clusterCircleLayer} />
         <Layer {...clusterCountLayer} />
+        <Layer {...hiringHaloLayer} />
         <Layer {...unclusteredPointLayer} />
         <Layer {...selectedRingLayer} />
       </Source>
@@ -205,6 +206,28 @@ const unclusteredPointLayer: LayerProps = {
     "circle-stroke-width": 1.5,
     "circle-stroke-color": "#FFFFFF",
     "circle-opacity": 0.95,
+  },
+};
+
+const hiringHaloLayer: LayerProps = {
+  id: "hiring-halo",
+  type: "circle",
+  source: "startups",
+  filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "isHiring"], true]],
+  paint: {
+    "circle-color": "rgba(0,0,0,0)",
+    "circle-radius": [
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      6, 6,
+      8, 9,
+      11, 12,
+      14, 16,
+    ],
+    "circle-stroke-width": 2,
+    "circle-stroke-color": "#13DF81",
+    "circle-stroke-opacity": 0.55,
   },
 };
 

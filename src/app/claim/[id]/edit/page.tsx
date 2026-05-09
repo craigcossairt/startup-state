@@ -19,7 +19,7 @@ export default async function EditProfilePage({ params }: Props) {
   const { data } = await supabase
     .from("startups")
     .select(
-      "id, slug, name, website, linkedin_url, description, full_address, city, region, lat, lng, sector, stage, employees_bucket, revenue_bucket, founding_year, is_hiring, logo_url, claimed_by"
+      "id, slug, name, website, linkedin_url, description, full_address, city, region, lat, lng, sector, stage, employees_bucket, revenue_bucket, founding_year, is_hiring, careers_url, logo_url, claimed_by"
     )
     .eq("id", id)
     .single();

@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MapSearch } from "./map-search";
+import { SaveSearchButton } from "@/components/save-search";
 
 export type MapFilterState = {
   sectors: Set<SectorEnum>;
@@ -163,6 +164,18 @@ export function MapFilters({
 
       <div className="ml-auto flex items-center gap-2.5 flex-wrap">
         <MapSearch startups={startups} onSelect={onSelectStartup} />
+        <SaveSearchButton
+          scope="map"
+          variant="chip"
+          defaultLabel={describeMapFilter(state)}
+          filter={{
+            sectors: Array.from(state.sectors),
+            stages: Array.from(state.stages),
+            regions: Array.from(state.regions),
+            revenues: Array.from(state.revenues),
+            hiringOnly: state.hiringOnly,
+          }}
+        />
         <Link
           href="/map/add"
           className="inline-flex items-center gap-1.5 h-8 rounded-full px-3 text-xs font-semibold bg-bright-green/20 text-bright-green hover:bg-bright-green/30 transition-colors"
@@ -176,6 +189,16 @@ export function MapFilters({
       </div>
     </div>
   );
+}
+
+function describeMapFilter(state: MapFilterState): string {
+  const bits: string[] = [];
+  if (state.sectors.size) bits.push(Array.from(state.sectors).join(", "));
+  if (state.stages.size) bits.push(`${Array.from(state.stages).join("/")} stage`);
+  if (state.regions.size) bits.push(Array.from(state.regions).join(", "));
+  if (state.revenues.size) bits.push(`revenue ${Array.from(state.revenues).join(", ")}`);
+  if (state.hiringOnly) bits.push("hiring");
+  return bits.length ? `Map: ${bits.join(" · ")}` : "Map: all Utah startups";
 }
 
 function FilterPopover({

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Nav } from "@/components/nav";
+import { WelcomeBack } from "@/components/welcome-back";
 import { DEMO_PERSONAS, personaToParams } from "@/lib/persona";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -73,6 +74,7 @@ export default async function HomePage() {
   return (
     <>
       <Nav />
+      <WelcomeBack />
       <main className="flex flex-1 flex-col">
         {/* HERO ============================================== */}
         <section className="relative isolate overflow-hidden bg-midnight text-white">

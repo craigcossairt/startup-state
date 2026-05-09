@@ -1,6 +1,7 @@
 import { Nav } from "@/components/nav";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
-import { ShieldCheck, FileSearch, Inbox } from "lucide-react";
+import { ArrowUpRight, Bell, Megaphone, ShieldCheck, FileSearch, Inbox } from "lucide-react";
+import Link from "next/link";
 import { PendingSubmissions } from "@/components/admin/pending-submissions";
 import { AuditLog } from "@/components/admin/audit-log";
 
@@ -39,10 +40,28 @@ type PendingStartup = {
   created_at: string;
 };
 
+type SavedSearch = {
+  id: string;
+  email: string;
+  scope: "navigator" | "map" | "talent";
+  label: string | null;
+  cadence: "daily" | "weekly";
+  created_at: string;
+  last_sent_at: string | null;
+};
+
+type OutreachList = {
+  id: string;
+  slug: string;
+  title: string;
+  audience: string | null;
+  created_at: string;
+};
+
 async function fetchAdmin() {
   try {
     const supabase = createSupabaseServiceClient();
-    const [audits, claims, startups, pending] = await Promise.all([
+    const [audits, claims, startups, pending, saved, outreach] = await Promise.all([
       supabase
         .from("startup_audit_log")
         .select("*")
@@ -62,11 +81,24 @@ async function fetchAdmin() {
         .eq("status", "pending")
         .order("created_at", { ascending: false })
         .limit(50),
+      // outreach lists fetched in parallel below; renamed alias
+      supabase
+        .from("saved_searches")
+        .select("id, email, scope, label, cadence, created_at, last_sent_at")
+        .is("unsubscribed_at", null)
+        .order("created_at", { ascending: false })
+        .limit(50),
+      supabase
+        .from("outreach_lists")
+        .select("id, slug, title, audience, created_at")
+        .order("created_at", { ascending: false }),
     ]);
     return {
       audits: (audits.data ?? []) as AuditRow[],
       claims: (claims.data ?? []) as ClaimRow[],
       pending: (pending.data ?? []) as PendingStartup[],
+      saved: (saved.data ?? []) as SavedSearch[],
+      outreach: (outreach.data ?? []) as OutreachList[],
       startupName: new Map<string, string>(
         ((startups.data ?? []) as { id: string; name: string }[]).map((s) => [
           s.id,
@@ -80,6 +112,8 @@ async function fetchAdmin() {
       audits: [] as AuditRow[],
       claims: [] as ClaimRow[],
       pending: [] as PendingStartup[],
+      saved: [] as SavedSearch[],
+      outreach: [] as OutreachList[],
       startupName: new Map<string, string>(),
       error: err instanceof Error ? err.message : "Unknown error",
     };
@@ -87,7 +121,7 @@ async function fetchAdmin() {
 }
 
 export default async function AdminPage() {
-  const { audits, claims, pending, startupName, error } = await fetchAdmin();
+  const { audits, claims, pending, saved, outreach, startupName, error } = await fetchAdmin();
 
   return (
     <>
@@ -114,6 +148,108 @@ export default async function AdminPage() {
             </p>
           </div>
         )}
+
+        {/* OUTREACH LISTS */}
+        <section className="rounded-2xl border border-border bg-background p-6 space-y-4">
+          <header className="flex items-center gap-2">
+            <Megaphone className="h-4 w-4 text-primary" />
+            <h2 className="font-display font-extrabold text-lg">
+              Investor + talent outreach lists
+            </h2>
+            <span className="ml-auto text-xs text-foreground-muted">
+              {outreach.length} curated
+            </span>
+          </header>
+          <p className="text-xs text-foreground-muted leading-relaxed">
+            GOEO-curated, shareable read-only landing pages for global investor
+            outreach + targeted talent campaigns. Each one filters the live
+            startup database by the saved criteria and renders with the
+            current data — no manual maintenance.
+          </p>
+          {outreach.length === 0 ? (
+            <p className="text-sm text-foreground-muted py-2">No lists yet.</p>
+          ) : (
+            <ul className="space-y-2">
+              {outreach.map((o) => (
+                <li
+                  key={o.id}
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg border border-border hover:border-primary/40 transition-colors"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold truncate">{o.title}</p>
+                    <p className="text-[11px] text-foreground-muted">
+                      Audience: {o.audience ?? "general"} · /list/{o.slug}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/list/${o.slug}`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline shrink-0"
+                  >
+                    Open
+                    <ArrowUpRight className="h-3 w-3" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {/* SAVED SEARCHES */}
+        <section className="rounded-2xl border border-border bg-background p-6 space-y-4">
+          <header className="flex items-center gap-2">
+            <Bell className="h-4 w-4 text-primary" />
+            <h2 className="font-display font-extrabold text-lg">
+              Saved-search subscribers
+            </h2>
+            <span className="ml-auto text-xs text-foreground-muted">
+              {saved.length} active
+            </span>
+          </header>
+          {saved.length === 0 ? (
+            <p className="text-sm text-foreground-muted py-2">
+              No subscribers yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto -mx-6 px-6">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs text-foreground-muted">
+                    <th className="font-semibold px-3 py-2">Subscriber</th>
+                    <th className="font-semibold px-3 py-2">Search</th>
+                    <th className="font-semibold px-3 py-2">Surface</th>
+                    <th className="font-semibold px-3 py-2">Cadence</th>
+                    <th className="font-semibold px-3 py-2">Last sent</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {saved.map((s) => (
+                    <tr key={s.id} className="border-b border-border/60">
+                      <td className="px-3 py-2.5 font-mono text-xs">{s.email}</td>
+                      <td className="px-3 py-2.5">{s.label ?? "—"}</td>
+                      <td className="px-3 py-2.5">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-background-alt text-xs">
+                          {s.scope}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 text-xs">{s.cadence}</td>
+                      <td className="px-3 py-2.5 text-xs text-foreground-muted">
+                        {s.last_sent_at
+                          ? new Date(s.last_sent_at).toLocaleDateString()
+                          : "Never (queued)"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="text-[11px] text-foreground-muted pt-2 border-t border-border">
+            Digests run via a Supabase cron job (configured separately): each
+            run queries new matches since <code>last_sent_at</code> and emails a
+            linked summary. The sender service (Resend) is configured in
+            production env.
+          </p>
+        </section>
 
         {/* PENDING SUBMISSIONS */}
         <section className="rounded-2xl border border-border bg-background p-6 space-y-4">

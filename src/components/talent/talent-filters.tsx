@@ -11,6 +11,7 @@ import {
   type SectorEnum,
 } from "@/lib/startup";
 import { cn } from "@/lib/utils";
+import { SaveSearchButton } from "@/components/save-search";
 
 type Props = {
   activeSectors: SectorEnum[];
@@ -42,9 +43,14 @@ export function TalentFilters({ activeSectors, activeRegions, shown, total }: Pr
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 text-xs text-foreground-muted">
+      <div className="flex items-center gap-3 text-xs text-foreground-muted">
         <Filter className="h-3 w-3" />
         <span>Filter</span>
+        <SaveSearchButton
+          scope="talent"
+          defaultLabel={describeTalentFilter(activeSectors, activeRegions)}
+          filter={{ sectors: activeSectors, regions: activeRegions }}
+        />
         <span className="ml-auto tabular-nums">
           <span className="font-semibold text-foreground">{shown}</span> of {total} companies
         </span>
@@ -104,4 +110,11 @@ export function TalentFilters({ activeSectors, activeRegions, shown, total }: Pr
       </div>
     </div>
   );
+}
+
+function describeTalentFilter(sectors: string[], regions: string[]): string {
+  const bits: string[] = [];
+  if (sectors.length) bits.push(sectors.join(", "));
+  if (regions.length) bits.push(regions.join(", "));
+  return bits.length ? `Hiring: ${bits.join(" · ")}` : "Hiring: any Utah company";
 }

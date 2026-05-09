@@ -17,6 +17,7 @@ import { PersonaSwitcher } from "./persona-switcher";
 import { SmartForm } from "./smart-form";
 import { ResourceList } from "./resource-list";
 import { Button } from "@/components/ui/button";
+import { SaveSearchButton } from "@/components/save-search";
 
 type Props = { resources: Resource[] };
 
@@ -48,6 +49,23 @@ export function NavigatorClient({ resources }: Props) {
     () => matchResources(persona, resources),
     [persona, resources]
   );
+
+  // Persist last-used persona for the "welcome back" affordance on landing
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(
+        "startup-state:last-persona",
+        JSON.stringify({
+          persona,
+          demoId: activeDemoId ?? null,
+          updatedAt: new Date().toISOString(),
+        })
+      );
+    } catch {
+      /* localStorage may be disabled */
+    }
+  }, [persona, activeDemoId]);
 
   const personaSummary = React.useMemo(
     () => describePersona(persona),
@@ -109,6 +127,17 @@ export function NavigatorClient({ resources }: Props) {
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
+            <SaveSearchButton
+              scope="navigator"
+              defaultLabel={
+                activeDemoId
+                  ? `Resources for ${
+                      DEMO_PERSONAS.find((d) => d.id === activeDemoId)?.name
+                    }`
+                  : `${persona.stage} · ${persona.goal}`
+              }
+              filter={{ persona }}
+            />
           </div>
 
           <ResourceList scored={scored} />

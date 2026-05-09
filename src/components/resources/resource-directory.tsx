@@ -1,0 +1,320 @@
+"use client";
+
+/**
+ * <ResourceDirectory> — the /resources page body.
+ *
+ * Filterable, persona-sorted directory of all GOEO programs.
+ *
+ * - Persona is read from the global URL/localStorage state via
+ *   useGlobalPersona, same as the rest of the site. We DO NOT collect
+ *   persona on this page; the bar at the top already does.
+ * - Resources are scored by matchResources() so a Wasatch Front user
+ *   sees their best matches first; topic / community / search filters
+ *   layer on top of the scored order.
+ * - Region filter (in the URL via the bar) is treated strictly: a
+ *   resource tagged to 1-8 specific counties that DON'T overlap with
+ *   the user's region is hidden. >8 county tags or 0 tags are kept
+ *   (statewide). This prevents Cedar City BIC from surfacing for SLC.
+ */
+import * as React from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ExternalLink,
+  Mail,
+  Search,
+  X as XIcon,
+} from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useGlobalPersona } from "@/lib/use-global-persona";
+import {
+  matchResources,
+  type Resource,
+  type ScoredResource,
+  type Reason,
+} from "@/lib/matching";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+
+type Props = {
+  resources: Resource[];
+};
+
+const REGION_TO_COUNTIES: Record<string, string[]> = {
+  "Wasatch Front": ["Salt Lake", "Utah", "Davis", "Weber", "Tooele"],
+  "Northern Utah": ["Cache", "Box Elder", "Rich", "Morgan"],
+  "Southern Utah": ["Washington", "Iron", "Beaver", "Garfield", "Kane"],
+  Rural: [
+    "Daggett", "Duchesne", "Uintah", "Sanpete", "Sevier", "Juab", "Millard",
+    "Carbon", "Emery", "Grand", "San Juan", "Wayne", "Piute", "Summit", "Wasatch",
+  ],
+};
+
+export function ResourceDirectory({ resources }: Props) {
+  const sp = useSearchParams();
+  const persona = useGlobalPersona(sp);
+  const hasPersona = sp.has("stage");
+
+  const [search, setSearch] = React.useState("");
+  const [topicFilter, setTopicFilter] = React.useState<string | null>(null);
+  const [communityFilter, setCommunityFilter] = React.useState<string | null>(null);
+  const [limit, setLimit] = React.useState(24);
+
+  const allTopics = React.useMemo(() => {
+    const s = new Set<string>();
+    for (const r of resources) for (const t of r.topics ?? []) s.add(t);
+    return [...s].sort();
+  }, [resources]);
+  const allCommunities = React.useMemo(() => {
+    const s = new Set<string>();
+    for (const r of resources)
+      for (const c of r.communities ?? []) if (c !== "Any") s.add(c);
+    return [...s].sort();
+  }, [resources]);
+
+  // Region-aware pre-filter: a regionally-tagged resource (1-8 counties)
+  // is hidden if no county overlaps with the user's region. Resources
+  // with 0 or >8 location tags are treated as statewide.
+  const regionFiltered = React.useMemo(() => {
+    if (!hasPersona) return resources;
+    const personaCounties = new Set(REGION_TO_COUNTIES[persona.region] ?? []);
+    return resources.filter((r) => {
+      const locs = r.locations ?? [];
+      if (locs.length === 0 || locs.length > 8) return true;
+      return locs.some((c) => personaCounties.has(c));
+    });
+  }, [resources, persona.region, hasPersona]);
+
+  const scored = React.useMemo(
+    () => matchResources(persona, regionFiltered),
+    [persona, regionFiltered]
+  );
+
+  const filtered = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return scored.filter((s) => {
+      if (topicFilter && !(s.resource.topics ?? []).includes(topicFilter)) return false;
+      if (communityFilter && !(s.resource.communities ?? []).includes(communityFilter)) return false;
+      if (q) {
+        const hay = `${s.resource.title} ${s.resource.description ?? ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [scored, search, topicFilter, communityFilter]);
+
+  React.useEffect(() => setLimit(24), [search, topicFilter, communityFilter, persona.region]);
+
+  const visible = filtered.slice(0, limit);
+  const more = filtered.length - limit;
+
+  return (
+    <section className="bg-background border-b border-border">
+      <div className="mx-auto max-w-[1200px] px-6 py-12">
+        {/* Search + filter row */}
+        <div className="flex flex-wrap gap-3 items-center mb-6">
+          <div className="relative flex-1 min-w-[260px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-muted" />
+            <input
+              type="text"
+              placeholder="Search programs by name or description…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full h-10 rounded-md border border-border bg-background pl-9 pr-9 text-sm focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            />
+            {search ? (
+              <button
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 grid place-items-center rounded hover:bg-background-alt"
+              >
+                <XIcon className="h-3 w-3" />
+              </button>
+            ) : null}
+          </div>
+          <FilterDropdown
+            label="Topic"
+            value={topicFilter}
+            onChange={setTopicFilter}
+            options={allTopics}
+          />
+          <FilterDropdown
+            label="Community"
+            value={communityFilter}
+            onChange={setCommunityFilter}
+            options={allCommunities}
+          />
+        </div>
+
+        <p className="text-xs text-foreground-muted mb-5">
+          {hasPersona ? (
+            <>
+              <span className="font-semibold text-foreground">{visible.length}</span>{" "}
+              of {filtered.length} program{filtered.length === 1 ? "" : "s"} —
+              sorted for {persona.stage.toLowerCase()}-stage{" "}
+              {persona.sector.toLowerCase()} founders in {persona.region}.
+            </>
+          ) : (
+            <>
+              <span className="font-semibold text-foreground">{visible.length}</span>{" "}
+              of {filtered.length} programs — set your persona above to sort by relevance.
+            </>
+          )}
+        </p>
+
+        {/* Cards */}
+        {visible.length === 0 ? (
+          <p className="text-sm text-foreground-muted py-8">
+            No programs match these filters. Try clearing your search or widening the filters.
+          </p>
+        ) : (
+          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <AnimatePresence initial={false}>
+              {visible.map((s, idx) => (
+                <motion.li
+                  key={s.resource.id}
+                  layout
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0, transition: { delay: idx * 0.015 } }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18, ease: [0.2, 0.6, 0.2, 1] }}
+                >
+                  <Card scored={s} hasPersona={hasPersona} />
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
+
+        {more > 0 ? (
+          <button
+            onClick={() => setLimit((l) => l + 24)}
+            className="mt-6 text-sm font-semibold text-primary hover:underline"
+          >
+            Show {Math.min(24, more)} more →
+          </button>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function FilterDropdown({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string | null;
+  onChange: (v: string | null) => void;
+  options: string[];
+}) {
+  return (
+    <div className="relative">
+      <select
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value || null)}
+        className={cn(
+          "h-10 rounded-md border border-border bg-background pl-3 pr-8 text-sm appearance-none cursor-pointer",
+          "focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2",
+          value ? "border-primary text-foreground" : "text-foreground-muted"
+        )}
+      >
+        <option value="">{label}: All</option>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {label}: {o}
+          </option>
+        ))}
+      </select>
+      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-foreground-muted">
+        ▾
+      </span>
+    </div>
+  );
+}
+
+function Card({
+  scored,
+  hasPersona,
+}: {
+  scored: ScoredResource;
+  hasPersona: boolean;
+}) {
+  const r = scored.resource;
+  const desc = r.description?.replace(/^"+|"+$/g, "").slice(0, 220);
+  return (
+    <article className="group h-full rounded-xl border border-border bg-background p-4 transition-shadow hover:shadow-md flex flex-col">
+      <header className="flex items-start justify-between gap-2 mb-2">
+        <h3 className="font-display font-bold text-base leading-snug">
+          {r.title}
+        </h3>
+        {hasPersona && scored.score > 0 ? (
+          <span
+            className="shrink-0 mt-0.5 inline-flex items-center justify-center min-w-[1.75rem] h-7 px-1.5 rounded-full bg-accent-soft text-midnight text-[10px] font-extrabold tabular-nums"
+            title={`Match score: ${scored.score.toFixed(1)}`}
+          >
+            {Math.min(99, Math.round(scored.score * 10))}
+          </span>
+        ) : null}
+      </header>
+
+      {desc ? (
+        <p className="text-sm text-foreground-muted leading-relaxed line-clamp-3 mb-3">
+          {desc}
+          {r.description && r.description.length > 220 ? "…" : ""}
+        </p>
+      ) : null}
+
+      {scored.reasons.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5 mb-3">
+          {scored.reasons.slice(0, 3).map((reason, i) => (
+            <ReasonChip key={i} reason={reason} />
+          ))}
+        </div>
+      ) : null}
+
+      <footer className="mt-auto pt-2 flex items-center gap-3 text-xs">
+        {r.link ? (
+          <a
+            href={r.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-primary hover:underline font-semibold"
+          >
+            <ExternalLink className="h-3 w-3" />
+            Visit
+          </a>
+        ) : null}
+        {r.email ? (
+          <a
+            href={`mailto:${r.email}`}
+            className="inline-flex items-center gap-1 text-foreground-muted hover:text-foreground"
+          >
+            <Mail className="h-3 w-3" />
+            <span className="truncate max-w-[140px]">{r.email}</span>
+          </a>
+        ) : null}
+      </footer>
+    </article>
+  );
+}
+
+function ReasonChip({ reason }: { reason: Reason }) {
+  const styles =
+    {
+      goal: "border-primary/30 bg-accent-soft/40 text-midnight",
+      community: "border-purple-500/30 bg-purple-50 text-purple-700",
+      industry: "border-blue-500/30 bg-blue-50 text-blue-700",
+      stage: "border-orange-500/30 bg-orange-50 text-orange-700",
+      any: "border-border bg-background-alt text-foreground-muted",
+    }[reason.kind] ?? "border-border bg-background-alt text-foreground-muted";
+  return (
+    <Badge
+      variant="outline"
+      className={`text-[10px] font-semibold rounded-full ${styles}`}
+    >
+      {reason.label}
+    </Badge>
+  );
+}

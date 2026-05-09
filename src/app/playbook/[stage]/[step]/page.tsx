@@ -16,7 +16,6 @@ import { Nav } from "@/components/nav";
 import { PersonaBar } from "@/components/playbook/persona-bar";
 import { StepCompleteToggle } from "@/components/playbook/step-complete-toggle";
 import { StepNavFooter } from "@/components/playbook/step-nav-footer";
-import { StepMatchedPrograms } from "@/components/playbook/step-matched-programs";
 import {
   fetchStep,
   fetchStepsForStage,
@@ -185,12 +184,6 @@ export default async function StepPage({
             </h1>
           </div>
         </section>
-
-        {/* STEP-MATCHED PROGRAMS — deterministic, persona-aware. The
-            chat FAB is the persistent personalization layer. */}
-        <Suspense fallback={null}>
-          <StepMatchedPrograms stepId={step.step_id} />
-        </Suspense>
 
         {/* CANONICAL BODY */}
         <section className="bg-background">

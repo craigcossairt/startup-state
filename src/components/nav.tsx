@@ -54,6 +54,9 @@ export function Nav({ children }: { children?: React.ReactNode }) {
           <NavLink href="/playbook" active={pathname.startsWith("/playbook")}>
             Playbook
           </NavLink>
+          <NavLink href="/resources" active={pathname.startsWith("/resources")}>
+            Resources
+          </NavLink>
           <NavLink href="/startups" active={pathname.startsWith("/startups")}>
             Startups
           </NavLink>

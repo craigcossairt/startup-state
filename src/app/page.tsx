@@ -287,24 +287,10 @@ export default async function HomePage() {
 
             <div className="mt-12 flex flex-wrap items-center gap-3">
               <Button asChild variant="primary" size="md">
-                <Link href="/navigator">
+                <Link href="/resources">
                   Find your matching programs
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="md"
-                className="!bg-white/5 !border-white/20 !text-white hover:!bg-white/15"
-              >
-                <a
-                  href="https://startup.utah.gov/why-utah/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Read the full mission ↗
-                </a>
               </Button>
             </div>
           </div>

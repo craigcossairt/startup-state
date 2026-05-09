@@ -317,13 +317,10 @@ export function GlobalAskPanel() {
           continue;
         }
 
-        // goToPlaybookStep / suggestNextStep — DON'T auto-navigate.
+        // recommendStep — DON'T auto-navigate.
         // The chat bubble renders a chip-button so the user clicks
         // through deliberately. Mark as "applied" so we don't re-render.
-        if (
-          partType === "tool-goToPlaybookStep" ||
-          partType === "tool-suggestNextStep"
-        ) {
+        if (partType === "tool-recommendStep") {
           appliedToolCallIdsRef.current.add(tcId);
           continue;
         }
@@ -573,20 +570,26 @@ function Bubble({ message }: { message: UIMessage }) {
     .map((p) => p.text);
   const text = role === "assistant" ? joinTextParts(textParts) : textParts.join("");
 
-  // Tool-result chips — each suggestNextStep / goToPlaybookStep tool
-  // call renders as a "Take me there →" button rather than auto-
-  // navigating. User stays in control.
+  // Tool-result chips — recommendStep renders as a "Take me there →"
+  // button rather than auto-navigating. User stays in control.
+  // Dedupe by href so two recommendStep calls in a single turn pointing
+  // at the same destination collapse to one chip (defense in depth on
+  // top of the system-prompt rule "at most once per turn").
   type StepNavOutput = { href: string; stage?: string; step_id?: string | null; why?: string };
   type ToolPart = { type: string; toolCallId: string; output?: StepNavOutput };
-  const stepNavTools: ToolPart[] = message.parts
-    .map((p) => p as ToolPart)
-    .filter((p) => {
-      const t = p.type ?? "";
-      return (
-        (t === "tool-suggestNextStep" || t === "tool-goToPlaybookStep") &&
-        Boolean(p.output?.href)
-      );
-    });
+  const stepNavTools: ToolPart[] = (() => {
+    const seen = new Set<string>();
+    const out: ToolPart[] = [];
+    for (const raw of message.parts) {
+      const p = raw as ToolPart;
+      if (p.type !== "tool-recommendStep") continue;
+      const href = p.output?.href;
+      if (!href || seen.has(href)) continue;
+      seen.add(href);
+      out.push(p);
+    }
+    return out;
+  })();
 
   if (!text && stepNavTools.length === 0) return null;
   return (

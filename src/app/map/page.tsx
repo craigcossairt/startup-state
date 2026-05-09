@@ -19,7 +19,7 @@ async function fetchData(): Promise<{
     supabase
       .from("startups")
       .select(
-        "id, slug, name, website, linkedin_url, description, full_address, city, region, lat, lng, sector, stage, employees_bucket, revenue_bucket, founding_year, is_hiring, careers_url, logo_url"
+        "id, slug, name, website, linkedin_url, description, full_address, city, region, lat, lng, sector, stage, employees_bucket, revenue_bucket, founding_year, is_hiring, careers_url, logo_url, og_image_url"
       )
       .order("name"),
     supabase

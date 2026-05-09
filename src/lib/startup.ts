@@ -23,6 +23,7 @@ export type Startup = {
   is_hiring: boolean;
   careers_url: string | null;
   logo_url: string | null;
+  og_image_url: string | null;
 };
 
 export type SectorEnum =

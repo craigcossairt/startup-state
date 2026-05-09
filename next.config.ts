@@ -8,12 +8,9 @@ const nextConfig: NextConfig = {
   images: {
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    remotePatterns: [
-      { protocol: "https", hostname: "*.supabase.co" },
-      { protocol: "https", hostname: "media.licdn.com" },
-      { protocol: "https", hostname: "logo.clearbit.com" },
-      { protocol: "https", hostname: "www.google.com" },
-    ],
+    // Allow any HTTPS host for og:image fetches — these come from arbitrary
+    // company homepages and we can't enumerate them ahead of time.
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
 };
 

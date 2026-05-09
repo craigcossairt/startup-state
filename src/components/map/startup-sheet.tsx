@@ -94,6 +94,25 @@ function Body({
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
+      {/* OG IMAGE BANNER (when available and no manual photos override) */}
+      {startup.og_image_url && photos.length === 0 && (
+        <div className="relative h-32 w-full overflow-hidden bg-background-alt">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={startup.og_image_url}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+            onError={(e) => (e.currentTarget.style.display = "none")}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(180deg, transparent 0%, transparent 60%, var(--background) 100%)`,
+            }}
+          />
+        </div>
+      )}
+
       {/* HEADER BAND with sector-tinted gradient */}
       <div
         className="relative px-6 pt-5 pb-5 border-b border-border"

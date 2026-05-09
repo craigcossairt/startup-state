@@ -4,19 +4,25 @@ A single, unified web app that serves Utah's startup ecosystem — both founders
 
 ## Glossary
 
-- **Navigator** — The personalized resource discovery experience (bounty Part 1). The headline product: helps a founder find what they need in under two minutes. Implemented as a **single-screen smart form** — all questions visible at once, the *Resource* list filters live as the user fills in fields. An AI "Ask the Navigator" affordance is layered on top, grounded by the *Persona* and the currently filtered *Resources*. Outputs a *Persona* and a curated set of *Resources*.
-- **Map** — The interactive Utah Startup Map (bounty Part 2). Investor-facing visual surface of the ecosystem. Filterable by sector, size, stage, hiring status, location.
-- **Unified app** — The single product containing both Navigator and Map, sharing a single design language, deploy, and *Persona* model. Navigator deep-links into a filtered Map view.
-- **Persona** — The structured profile produced by the Navigator. Drives both resource recommendations and Map filtering. Schema:
-  - `stage` (enum: Idea / Pre-revenue / Early revenue / Scaling / Mature) — funding/maturity journey
-  - `sector` (enum: Software / Bio-Medical / Manufacturing / Agriculture / Consumer / Energy / FinTech / Other)
+- **Playbook** — The unified resource + lifecycle product at `/playbook`. **Replaces the old Navigator and Journey.** A 4-stage, 19-step lifecycle (Thinking / Starting / Growing / Closing) where each step is its own URL with personalized AI-synthesized guidance + 2-4 cited GOEO programs. See ADR-0002. Surfaces:
+  - `/playbook` — landing: 4 stage cards + persona bar + resume-where-you-left-off
+  - `/playbook/<stage>` — stage hub: step grid + per-stage progress
+  - `/playbook/<stage>/<step>` — the personalized step page (canonical content + AI synthesis + matched programs + curated links)
+- **Persona Bar** — The sticky UI at the top of every Playbook page. Empty state takes a one-sentence NL description and infers the persona via Claude. Filled state shows persona summary chips. Edit panel exposes the 6-field form.
+- **Canonical step content** — The body text + structured links + key claims for each of the 19 steps. Originally crawled from `startup.utah.gov` (one-shot ingest, not an ongoing sync). Stored in `journey_step_canonical`. Owned and editable by GOEO going forward.
+- **Synthesis cache** — Per-`(step_id, persona_hash)` AI-generated step page output, stored in `playbook_synthesis`. Cache miss streams via SSE from `/api/playbook/synthesize`; cache hit replays instantly. The 19 general (no-persona) + 19×6 demo persona = 133 rows are pre-warmed.
+- **Map** — The interactive Utah Startup Map at `/startups` (renamed from `/map` in M1). Investor-facing visual surface. Filterable by sector, stage, region, hiring status, revenue, founding year.
+- **Careers** — The job-seeker view at `/careers` (renamed from `/talent` in M1). Same startup database filtered to `is_hiring = true`.
+- **Persona** — The structured profile that drives Playbook synthesis + Map filtering. Schema:
+  - `stage` (enum: **Thinking / Starting / Growing / Closing**) — lifecycle position. **Refactored in M2 from a 5-value financial-maturity enum (Idea / Pre-revenue / Early revenue / Scaling / Mature)**; see ADR-0002.
+  - `sector` (enum: Software / FinTech / BioMedical / Manufacturing / Agriculture / Consumer / Energy / Security / Marketplaces / Other)
   - `region` (enum: Wasatch Front / Northern Utah / Southern Utah / Rural) — collapsed from 29 counties
-  - `community` (multi-select: Woman-owned / Veteran / Student / Multicultural / New American / None)
+  - `community` (multi-select: Woman-owned / Veteran / Student / Multicultural / New American)
   - `goal` (enum: Find funding / Get first customers / Hire / Expand internationally / Just exploring) — maps to Resource *Topic*
-  - `revenue` (enum: Pre-revenue / <$1M / $1M-$10M / $10M-$100M / $100M+ / Undisclosed) — distinct from stage
-  Six canonical test personas are defined by the bounty (Jordan, Maria, Marcus, Priya, David, Dr. Amir).
-- **Resource** — A Utah state program, service, or support offering (source: `Resources List - Builder Day.xlsx`). What the Navigator recommends. Tagged with *Topics* (primary actionable axis), *Communities* (strong differentiator), *Industries* (weak in source data — see stretch goal), *Locations* (weak in source data).
-- **Startup** — A Utah company appearing on the Map (source: `Map Data for Builder Day.xlsx`). Distinct from a Resource. Filterable by stage, sector, employees, city, hiring status, revenue (often Undisclosed).
+  - `revenue` (enum: Pre-revenue / <$1M / $1M-$10M / $10M-$100M / $100M+ / Undisclosed) — orthogonal financial axis
+  Six canonical test personas (Jordan, Maria, Marcus, Priya, David, Dr. Amir) — remapped to the new 4-stage lifecycle in M2.
+- **Resource** — A Utah state program, service, or support offering (source: `Resources List - Builder Day.xlsx`). Cited inline in Playbook step pages by AI synthesis. Tagged with *Topics* (primary actionable axis), *Communities* (strong differentiator), *Industries*, *Locations*.
+- **Startup** — A Utah company appearing on the Map. Filterable by stage (**funding** stage: Idea / PreSeed / Seed / SeriesA / SeriesB / SeriesC / SeriesDPlus / Bootstrapped — distinct from the persona's lifecycle stage), sector, employees, city, hiring status, revenue, founding year.
 - **Claim flow** — The self-service mechanism by which a *Startup* creates or claims its Map listing with basic verification. **Required scope** (bounty non-negotiable). Profile fields: name, website, employees, sector, founding year, LinkedIn, description, address, hiring status, job postings, photo gallery, revenue.
 - **Verification** — A claim is verified by sending a magic link to an email at the company's website domain (e.g. to claim `alcomy.com` you need a link delivered to `<anything>@alcomy.com`). No magic-link-to-personal-email. Implemented via Supabase Auth.
 - **Audit log** — Every change to a *Startup* profile records the actor (auth user id), timestamp, before/after JSON, and the IP. Stored in a `startup_audit_log` table populated by a Postgres trigger. Mitigates the "rogue employee at a claimed company" edge case and gives GOED a paper trail.

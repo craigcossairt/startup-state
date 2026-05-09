@@ -11,7 +11,7 @@ Project context: see [CONTEXT.md](./CONTEXT.md) for the glossary, schema, and de
 
 ## Workflow
 
-- Active branch: `hackathon-build`. Pushes to `main` are hook-blocked; use feature branches and merge via PR.
+- Single branch: `main` (default). Hackathon-era `bootstrap` and `hackathon-build` were consolidated post-submission.
 - Deploy: `vercel deploy --prod --yes` (linked to `bloomdating/startup-state` Vercel project).
 - Live URL: https://startup-state-opal.vercel.app
 

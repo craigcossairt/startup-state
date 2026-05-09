@@ -81,16 +81,23 @@ export function MapClient({ startups, photosByStartup, jobsByStartup }: Props) {
     [router, searchParams]
   );
 
+  const isEmbed = searchParams.get("embed") === "1";
+
   return (
     <>
-      <Nav />
+      {!isEmbed && <Nav />}
       <MapFilters
         state={filters}
         onChange={setFilters}
         total={startups.length}
         shown={filtered.length}
+        startups={startups}
+        onSelectStartup={select}
       />
-      <div className="relative w-full" style={{ height: "calc(100vh - 7rem)" }}>
+      <div
+        className="relative w-full"
+        style={{ height: isEmbed ? "calc(100vh - 3.5rem)" : "calc(100vh - 7rem)" }}
+      >
         <UtahMap startups={filtered} selectedId={selectedId} onSelect={select} />
         <StartupSheet
           startup={selected}

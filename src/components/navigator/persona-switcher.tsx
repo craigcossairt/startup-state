@@ -19,7 +19,7 @@ export function PersonaSwitcher({ onPick, activeId }: Props) {
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
         className={cn(
-          "ml-2 inline-flex items-center gap-2 h-9 rounded-full border px-3 text-xs font-semibold transition-colors",
+          "ml-1 sm:ml-2 inline-flex items-center gap-1.5 h-8 sm:h-9 rounded-full border px-2.5 sm:px-3 text-xs font-semibold transition-colors",
           activeId
             ? "border-primary bg-accent-soft/30 text-foreground"
             : "border-border bg-background-alt text-foreground-muted hover:text-foreground"

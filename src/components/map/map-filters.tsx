@@ -19,6 +19,7 @@ import {
 } from "@/lib/startup";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
+import { MapSearch } from "./map-search";
 
 export type MapFilterState = {
   sectors: Set<SectorEnum>;
@@ -41,9 +42,18 @@ export type MapFiltersProps = {
   onChange: (next: MapFilterState) => void;
   total: number;
   shown: number;
+  startups: Startup[];
+  onSelectStartup: (id: string) => void;
 };
 
-export function MapFilters({ state, onChange, total, shown }: MapFiltersProps) {
+export function MapFilters({
+  state,
+  onChange,
+  total,
+  shown,
+  startups,
+  onSelectStartup,
+}: MapFiltersProps) {
   const activeCount =
     state.sectors.size +
     state.stages.size +
@@ -151,7 +161,8 @@ export function MapFilters({ state, onChange, total, shown }: MapFiltersProps) {
         </button>
       )}
 
-      <div className="ml-auto flex items-center gap-2.5">
+      <div className="ml-auto flex items-center gap-2.5 flex-wrap">
+        <MapSearch startups={startups} onSelect={onSelectStartup} />
         <Link
           href="/map/add"
           className="inline-flex items-center gap-1.5 h-8 rounded-full px-3 text-xs font-semibold bg-bright-green/20 text-bright-green hover:bg-bright-green/30 transition-colors"
@@ -159,7 +170,7 @@ export function MapFilters({ state, onChange, total, shown }: MapFiltersProps) {
           <Plus className="h-3 w-3" />
           Add your startup
         </Link>
-        <div className="text-xs tabular-nums text-white/70 hidden sm:block">
+        <div className="text-xs tabular-nums text-white/70 hidden lg:block">
           <span className="font-semibold text-white">{shown}</span> of {total}
         </div>
       </div>

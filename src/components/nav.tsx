@@ -10,20 +10,19 @@ export function Nav({ children }: { children?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-30 backdrop-blur-md bg-background/85 border-b border-border">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2 group min-w-0">
-          {/* Stacked mark — small, holds shape on tiny screens */}
+        <Link href="/" className="flex items-center gap-2 group min-w-0 shrink-0">
           <Image
             src="/brand/startup-state-mark.svg"
             alt="Startup State"
             width={28}
             height={28}
             priority
-            className="h-7 w-7"
+            className="h-7 w-7 shrink-0"
           />
-          <span className="font-display font-extrabold tracking-tight text-foreground group-hover:text-primary transition-colors truncate">
+          <span className="hidden sm:inline font-display font-extrabold tracking-tight text-foreground group-hover:text-primary transition-colors">
             Startup State
           </span>
-          <span className="eyebrow !text-[0.55rem] !mb-0 ml-1 hidden sm:inline border-l border-border pl-2">
+          <span className="eyebrow !text-[0.55rem] !mb-0 ml-1 hidden md:inline border-l border-border pl-2">
             Utah · GOEO
           </span>
         </Link>

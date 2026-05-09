@@ -2,6 +2,7 @@ import { Nav } from "@/components/nav";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { ShieldCheck, FileSearch, Inbox } from "lucide-react";
 import { PendingSubmissions } from "@/components/admin/pending-submissions";
+import { AuditLog } from "@/components/admin/audit-log";
 
 export const dynamic = "force-dynamic";
 
@@ -196,31 +197,17 @@ export default async function AdminPage() {
             </span>
           </header>
 
-          {audits.length === 0 ? (
-            <p className="text-sm text-foreground-muted py-2">
-              No edits recorded yet.
-            </p>
-          ) : (
-            <ul className="space-y-3">
-              {audits.map((a) => (
-                <li
-                  key={a.id}
-                  className="rounded-lg border border-border p-4 text-sm space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-3 text-xs text-foreground-muted">
-                    <span className="font-mono">
-                      #{a.id} · {startupName.get(a.startup_id ?? "") ?? "(deleted startup)"}
-                    </span>
-                    <span>
-                      {new Date(a.created_at).toLocaleString()}
-                      {a.actor_email ? ` · ${a.actor_email}` : " · system"}
-                    </span>
-                  </div>
-                  <Diff before={a.before_data} after={a.after_data} />
-                </li>
-              ))}
-            </ul>
-          )}
+          <AuditLog
+            audits={audits.map((a) => ({
+              id: a.id,
+              startup_id: a.startup_id,
+              actor_email: a.actor_email,
+              before_data: a.before_data,
+              after_data: a.after_data,
+              created_at: a.created_at,
+            }))}
+            startupName={Object.fromEntries(startupName)}
+          />
         </section>
       </main>
     </>
@@ -240,44 +227,3 @@ function Td({
   return <td className={`px-3 py-2.5 ${className ?? ""}`}>{children}</td>;
 }
 
-function Diff({
-  before,
-  after,
-}: {
-  before: Record<string, unknown> | null;
-  after: Record<string, unknown> | null;
-}) {
-  if (!before && after)
-    return (
-      <p className="text-xs text-primary">Created{after?.name ? ` "${after.name}"` : ""}.</p>
-    );
-  if (before && !after) return <p className="text-xs text-red-600">Deleted.</p>;
-  if (!before || !after) return null;
-  const changedKeys = Object.keys(after).filter(
-    (k) =>
-      JSON.stringify(before[k]) !== JSON.stringify(after[k]) &&
-      k !== "updated_at"
-  );
-  if (changedKeys.length === 0)
-    return <p className="text-xs text-foreground-muted">No field-level changes.</p>;
-  return (
-    <ul className="text-xs space-y-1">
-      {changedKeys.map((k) => (
-        <li key={k} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="font-mono text-foreground-muted">{k}:</span>
-          <span className="line-through text-red-700/80 font-mono break-all">
-            {fmt(before[k])}
-          </span>
-          <span className="text-foreground-muted">→</span>
-          <span className="text-primary font-mono break-all">{fmt(after[k])}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function fmt(v: unknown): string {
-  if (v === null || v === undefined) return "(null)";
-  if (typeof v === "string") return v.length > 80 ? v.slice(0, 77) + "…" : v;
-  return JSON.stringify(v);
-}

@@ -6,14 +6,38 @@
  * they back the persona-switcher demo affordance.
  */
 
+/**
+ * The founder's lifecycle stage. Same canonical 4-stage system that
+ * appears on startup.utah.gov's Entrepreneur Journey + the Playbook
+ * landing's stage cards. Drives both Resource matching and the URL
+ * shape of /playbook/<stage>/<step>.
+ *
+ * (Previously this enum had 5 values that conflated lifecycle with
+ * financial maturity; revenue is now the orthogonal axis on
+ * `Persona.revenue`. See ADR-0002.)
+ */
 export const STAGES = [
-  "Idea",
-  "Pre-revenue",
-  "Early revenue",
-  "Scaling",
-  "Mature",
+  "Thinking",
+  "Starting",
+  "Growing",
+  "Closing",
 ] as const;
 export type Stage = (typeof STAGES)[number];
+
+/** Stage IDs as used in URL slugs, matching startup.utah.gov's hash IDs. */
+export const STAGE_ID: Record<Stage, string> = {
+  Thinking: "thinking-of-starting",
+  Starting: "starting",
+  Growing: "growing",
+  Closing: "closing",
+};
+
+export const STAGE_LABEL: Record<Stage, string> = {
+  Thinking: "Thinking of starting",
+  Starting: "Starting my business",
+  Growing: "Growing my business",
+  Closing: "Closing or selling",
+};
 
 export const SECTORS = [
   "Software",
@@ -76,7 +100,7 @@ export type Persona = {
 
 /** Empty persona — what an unfilled smart form starts as. */
 export const EMPTY_PERSONA: Persona = {
-  stage: "Idea",
+  stage: "Thinking",
   sector: "Other",
   region: "Wasatch Front",
   communities: [],
@@ -103,7 +127,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     city: "Salt Lake City",
     oneLiner: "Pre-seed founder at the idea stage.",
     persona: {
-      stage: "Idea",
+      stage: "Thinking",
       sector: "Software",
       region: "Wasatch Front",
       communities: ["Student"],
@@ -118,7 +142,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     city: "Washington County",
     oneLiner: "Scaling a rural agricultural business; woman-owned.",
     persona: {
-      stage: "Scaling",
+      stage: "Growing",
       sector: "Agriculture",
       region: "Southern Utah",
       communities: ["Woman-owned"],
@@ -133,7 +157,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     city: "Ogden",
     oneLiner: "Veteran transitioning into custom fabrication / manufacturing.",
     persona: {
-      stage: "Pre-revenue",
+      stage: "Starting",
       sector: "Manufacturing",
       region: "Northern Utah",
       communities: ["Veteran"],
@@ -148,7 +172,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     city: "Salt Lake City",
     oneLiner: "B2B SaaS, 18 months of revenue, courting angels & VCs.",
     persona: {
-      stage: "Early revenue",
+      stage: "Growing",
       sector: "Software",
       region: "Wasatch Front",
       communities: [],
@@ -163,7 +187,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     city: "Provo",
     oneLiner: "FDA-cleared medical device co., 12 employees, eyes on EU/APAC.",
     persona: {
-      stage: "Scaling",
+      stage: "Growing",
       sector: "BioMedical",
       region: "Wasatch Front",
       communities: [],
@@ -178,7 +202,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     city: "Salt Lake City",
     oneLiner: "PhD commercializing research; first time founding.",
     persona: {
-      stage: "Idea",
+      stage: "Thinking",
       sector: "BioMedical",
       region: "Wasatch Front",
       communities: ["Student"],

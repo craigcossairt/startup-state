@@ -48,11 +48,10 @@ const GOAL_TOPICS: Record<Goal, string[]> = {
 
 /* -------- Stage → Topic mapping (secondary) -------- */
 const STAGE_TOPICS: Record<Stage, string[]> = {
-  Idea: ["Start a Business", "Entrepreneurship Communities"],
-  "Pre-revenue": ["Start a Business", "Entrepreneurship Communities", "Funding"],
-  "Early revenue": ["Funding", "Marketing and Sales"],
-  Scaling: ["Late Stage Growth", "International Trade"],
-  Mature: ["Late Stage Growth", "International Trade", "Close or Exit a Business"],
+  Thinking: ["Start a Business", "Entrepreneurship Communities"],
+  Starting: ["Start a Business", "Entrepreneurship Communities", "Funding", "Marketing and Sales"],
+  Growing: ["Late Stage Growth", "International Trade", "Funding", "Marketing and Sales"],
+  Closing: ["Late Stage Growth", "International Trade", "Close or Exit a Business"],
 };
 
 /* -------- Sector → Industry name in source data -------- */

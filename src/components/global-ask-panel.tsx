@@ -92,7 +92,13 @@ export function GlobalAskPanel() {
   // default fixed position. Throttled with rAF.
   React.useEffect(() => {
     if (hideOn) return;
-    const footer = document.querySelector("footer");
+    // The site footer always lives at the BOTTOM of the document,
+    // so target the last <footer> on the page. (Earlier selector
+    // was just "footer" which would pick the first one — and the
+    // /resources cards previously used <footer> for their action row,
+    // causing the FAB to dock halfway up the viewport.)
+    const footers = document.querySelectorAll("footer");
+    const footer = footers[footers.length - 1];
     if (!footer) return;
 
     const GAP = 16;

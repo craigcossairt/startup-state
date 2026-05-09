@@ -288,7 +288,11 @@ function Card({
         </div>
       ) : null}
 
-      <footer className="mt-auto pt-2 flex items-center gap-3 text-xs">
+      {/* NOT a <footer> element — that selector is reserved for the
+          single site footer the FAB anchors to. Using <footer> here
+          made document.querySelector("footer") return a card mid-page
+          and the FAB sat halfway up the viewport on /resources. */}
+      <div className="mt-auto pt-2 flex items-center gap-3 text-xs">
         {r.link ? (
           <a
             href={r.link}
@@ -309,7 +313,7 @@ function Card({
             <span className="truncate max-w-[140px]">{r.email}</span>
           </a>
         ) : null}
-      </footer>
+      </div>
     </article>
   );
 }

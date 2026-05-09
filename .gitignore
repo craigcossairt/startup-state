@@ -55,6 +55,7 @@ Startup State Design System-handoff.zip
 .claude/settings.local.json
 .claude/projects/
 .claude/local/
+.claude.local.md
 
 .vercel
 *.png

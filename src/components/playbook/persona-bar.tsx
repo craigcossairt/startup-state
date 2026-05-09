@@ -38,6 +38,14 @@ import {
 } from "@/lib/persona";
 import { Pencil, RotateCcw, ChevronDown, Sparkles, Loader2, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  Select as BrandSelect,
+  SelectTrigger as BrandSelectTrigger,
+  SelectContent as BrandSelectContent,
+  SelectItem as BrandSelectItem,
+  SelectValue as BrandSelectValue,
+} from "@/components/ui/select";
+import { SECTOR_COLORS, type SectorEnum } from "@/lib/startup";
 
 type InferResult = {
   persona: Partial<Persona>;
@@ -669,23 +677,21 @@ function PersonaForm({
         <p className="text-[11px] uppercase tracking-[0.18em] font-bold text-foreground-muted">
           Refine your persona
         </p>
-        <label className="inline-flex items-center gap-2 text-xs text-foreground-muted">
+        <div className="inline-flex items-center gap-2 text-xs text-foreground-muted">
           Or pick a test persona
-          <select
-            onChange={(e) => e.target.value && applyDemo(e.target.value)}
-            defaultValue=""
-            className="styled-select rounded-md border border-border bg-background pl-2 h-7 text-xs"
-          >
-            <option value="" disabled>
-              Choose…
-            </option>
-            {DEMO_PERSONAS.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name} — {d.oneLiner}
-              </option>
-            ))}
-          </select>
-        </label>
+          <BrandSelect value="" onValueChange={(v) => v && applyDemo(v)}>
+            <BrandSelectTrigger className="!h-7 !text-xs !px-2.5 min-w-[14rem]">
+              <BrandSelectValue placeholder="Choose…" />
+            </BrandSelectTrigger>
+            <BrandSelectContent>
+              {DEMO_PERSONAS.map((d) => (
+                <BrandSelectItem key={d.id} value={d.id}>
+                  {d.name} — {d.oneLiner}
+                </BrandSelectItem>
+              ))}
+            </BrandSelectContent>
+          </BrandSelect>
+        </div>
       </div>
 
       {/* Field grid */}
@@ -699,30 +705,42 @@ function PersonaForm({
           />
         </Field>
         <Field label="Sector">
-          <select
+          <BrandSelect
             value={draft.sector}
-            onChange={(e) => setDraft({ ...draft, sector: e.target.value as Sector })}
-            className="styled-select w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
+            onValueChange={(v) => setDraft({ ...draft, sector: v as Sector })}
           >
-            {SECTORS.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+            <BrandSelectTrigger className="!h-9 w-full">
+              <BrandSelectValue />
+            </BrandSelectTrigger>
+            <BrandSelectContent>
+              {SECTORS.map((s) => (
+                <BrandSelectItem
+                  key={s}
+                  value={s}
+                  dotColor={SECTOR_COLORS[s as SectorEnum]}
+                >
+                  {s}
+                </BrandSelectItem>
+              ))}
+            </BrandSelectContent>
+          </BrandSelect>
         </Field>
         <Field label="Region">
-          <select
+          <BrandSelect
             value={draft.region}
-            onChange={(e) => setDraft({ ...draft, region: e.target.value as Region })}
-            className="styled-select w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
+            onValueChange={(v) => setDraft({ ...draft, region: v as Region })}
           >
-            {REGIONS.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
+            <BrandSelectTrigger className="!h-9 w-full">
+              <BrandSelectValue />
+            </BrandSelectTrigger>
+            <BrandSelectContent>
+              {REGIONS.map((r) => (
+                <BrandSelectItem key={r} value={r}>
+                  {r}
+                </BrandSelectItem>
+              ))}
+            </BrandSelectContent>
+          </BrandSelect>
         </Field>
         <Field label="Communities">
           <div className="flex flex-wrap gap-1.5">
@@ -747,30 +765,38 @@ function PersonaForm({
           </div>
         </Field>
         <Field label="Goal">
-          <select
+          <BrandSelect
             value={draft.goal}
-            onChange={(e) => setDraft({ ...draft, goal: e.target.value as Goal })}
-            className="styled-select w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
+            onValueChange={(v) => setDraft({ ...draft, goal: v as Goal })}
           >
-            {GOALS.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
-          </select>
+            <BrandSelectTrigger className="!h-9 w-full">
+              <BrandSelectValue />
+            </BrandSelectTrigger>
+            <BrandSelectContent>
+              {GOALS.map((g) => (
+                <BrandSelectItem key={g} value={g}>
+                  {g}
+                </BrandSelectItem>
+              ))}
+            </BrandSelectContent>
+          </BrandSelect>
         </Field>
         <Field label="Revenue">
-          <select
+          <BrandSelect
             value={draft.revenue}
-            onChange={(e) => setDraft({ ...draft, revenue: e.target.value as Revenue })}
-            className="styled-select w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
+            onValueChange={(v) => setDraft({ ...draft, revenue: v as Revenue })}
           >
-            {REVENUES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
+            <BrandSelectTrigger className="!h-9 w-full">
+              <BrandSelectValue />
+            </BrandSelectTrigger>
+            <BrandSelectContent>
+              {REVENUES.map((r) => (
+                <BrandSelectItem key={r} value={r}>
+                  {r}
+                </BrandSelectItem>
+              ))}
+            </BrandSelectContent>
+          </BrandSelect>
         </Field>
       </div>
 

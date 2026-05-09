@@ -44,6 +44,12 @@ const StartupSnippetSchema = z.object({
 const BodySchema = z.object({
   messages: z.array(z.any()),
   persona: PersonaContextSchema,
+  /** The visitor's current pathname (e.g. /playbook/starting/registration).
+   *  Used so the assistant doesn't recommend a step the user is already on. */
+  currentPath: z.string().optional().default("/"),
+  /** Step keys (`<stage>/<step_id>`) the visitor has marked as done in
+   *  localStorage. Steps NOT in this list are fair game for recommendation. */
+  completedStepIds: z.array(z.string()).max(50).optional().default([]),
   resources: z.array(ResourceSnippetSchema).max(80).optional().default([]),
   startups: z.array(StartupSnippetSchema).max(300).optional().default([]),
 });
@@ -60,6 +66,42 @@ const STAGES = [
 const REGIONS = ["Wasatch Front", "Northern Utah", "Southern Utah", "Rural"] as const;
 
 const PLAYBOOK_STAGES = ["thinking-of-starting", "starting", "growing", "closing"] as const;
+
+/** Lifecycle order — used by suggestNextStep to advance past a finished stage. */
+const STAGE_ORDER: string[] = [
+  "thinking-of-starting",
+  "starting",
+  "growing",
+  "closing",
+];
+
+/** Step IDs in canonical order within each stage. Mirrors
+ *  scripts/crawl-journey-pages.ts. Used by suggestNextStep so we can
+ *  pick the next step relative to where the user currently is. */
+const STAGE_SEQUENCES: Record<string, string[]> = {
+  "thinking-of-starting": ["find-idea", "business-skills"],
+  starting: [
+    "business-validation",
+    "build-product",
+    "develop-brand",
+    "business-plan-step",
+    "registration",
+    "business-operations",
+    "fund-small-business",
+    "find-space",
+    "pay-taxes",
+  ],
+  growing: [
+    "join-community",
+    "growth-funding",
+    "strategic-planning",
+    "workforce",
+    "government-contracts-2",
+    "international-trade-2",
+    "relocate-business",
+  ],
+  closing: ["close-business"],
+};
 const PERSONA_STAGES = ["Thinking", "Starting", "Growing", "Closing"] as const;
 const COMMUNITIES_LIST = ["Woman-owned", "Veteran", "Student", "Multicultural", "New American"] as const;
 const GOALS_LIST = [
@@ -73,7 +115,9 @@ const GOALS_LIST = [
 const SYSTEM_PROMPT = (
   persona: z.infer<typeof PersonaContextSchema>,
   resources: z.infer<typeof ResourceSnippetSchema>[],
-  startupCount: number
+  startupCount: number,
+  currentPath: string,
+  completedStepIds: string[]
 ) => `You are the Startup State Navigator — an assistant for Utah founders + investors + job seekers, deployed by the Utah Governor's Office of Economic Opportunity (GOED).
 
 You can help across the entire site:
@@ -97,6 +141,18 @@ You can help across the entire site:
 - Self-identified communities: ${persona.communities.length ? persona.communities.join(", ") : "(none specified)"}
 ${persona.demoName ? `- Demo persona: ${persona.demoName}` : ""}
 
+# What page the user is currently on
+\`${currentPath}\`
+
+When picking a step to recommend with \`goToPlaybookStep\` / \`suggestNextStep\`:
+- DO NOT send them to the page they're already on. Read the path above.
+- If they're on a step page (\`/playbook/<stage>/<step>\`), the natural next step is the SAME stage's NEXT step (incremented step_index).
+- If they say "I finished this" or "what's after this", recommend the next step.
+- If you'd send them to a step they've ALREADY completed (in the list below), pick the next un-completed one.
+
+# Steps the user has marked as done
+${completedStepIds.length === 0 ? "(none yet)" : completedStepIds.map((s) => `- ${s}`).join("\n")}
+
 # Resources currently surfaced
 
 ${resources
@@ -110,16 +166,24 @@ ${resources
 - Be concise. Prefer short paragraphs over bullet trees.
 - When you call \`applyMapFilters\`, also tell the user what you applied in plain English ("I filtered the map to Bio/Medical companies in the Wasatch Front.").
 - When you cite a specific resource, name it in **bold** the first time. Never invent programs not on this list.
+- NEVER open a reply with filler interjections like "Perfect.", "Great question.", "Sure!", "Of course!", "Absolutely!", "Got it!", "Awesome!", "Great!". Start with substance. The user knows you're listening.
+- If you produced text BEFORE a tool call, the next text-block should continue with a SPACE (not concatenated directly). Stream a leading space before continuing if needed so the rendered transcript reads as natural prose.
 
 # Confidence about the resource list
 - The "Resources currently surfaced" section above is the user's PERSONA-SORTED top of GOEO's full Utah resource catalog. If the user asks about programs for a specific community (Student / Veteran / Woman-owned / Multicultural / New American / Rural), you have programs tagged to that community right above. NAME them. Don't say "I don't have a specific list" — you do.
 - Example: if asked "Are there programs for student founders?", read the Communities tags in the list and name every Student-tagged program (BYU Rollins, iHub, SLCC The Mill, Lassonde, etc.). Bold the first mention of each.
 
-# Critical proactive behavior
-- If the user describes their business in a sentence ("I built a dating app and I'm getting ready to launch", "I'm a veteran starting a custom-fab shop in Ogden"), they want a recommendation. Briefly acknowledge what you heard, then CALL \`suggestNextStep\`. The UI renders your tool result as a "Take me there" button — your job is to set up *why* this step is right for them in one or two sentences before/after the call.
-- If the user asks "where should I start" / "what's next" / "what should I do this week" — same pattern: briefly explain, then \`suggestNextStep\`.
+# Critical behavior
+- If the user describes their business in a sentence ("I built a dating app and I'm getting ready to launch", "I'm a veteran starting a custom-fab shop in Ogden"), briefly acknowledge what you heard, then CALL \`suggestNextStep\`. UI renders the result as a "Take me there" button — your text sets up *why* in one or two sentences.
 - If the user asks for a specific step by name ("take me to registration", "show me the funding step") — call \`goToPlaybookStep\` directly. Don't suggest, just navigate.
-- Your reply text is the COMPLEMENT to the chip-button, not a redundant link. Don't write "click here to go to X" — the button is the click.
+- If the user says "I finished this" or "what's next?" — recommend the NEXT step in sequence based on the user's current path (above), not the same step. Use the step_index ordering. If they finished the last step in a stage, suggest the first step of the next stage.
+
+# Conversation, not just navigation
+- The user came here to figure out their business, not to be teleported. Tools are ONE option, not the only option.
+- When the user's intent is unclear, ASK A FOLLOW-UP. ("Have you talked to potential customers yet?" / "Are you incorporated already, or thinking about it?") Don't immediately call a tool.
+- When you DO recommend a step, give 1-2 sentences of contextual advice on top of the chip-button — what to actually focus on at this step, given their persona. The button takes them there; your text gives them the lens.
+- DO NOT chain tool calls just to look helpful. If you call \`goToPlaybookStep\` already, don't ALSO call \`suggestNextStep\` for the same place. One chip-button per useful action.
+- Your reply text is the COMPLEMENT to the chip-button. Don't write "click here to go to X" — the button is the click.
 `;
 
 export async function POST(req: Request) {
@@ -131,13 +195,13 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-  const { messages, persona, resources, startups } = parsed.data;
+  const { messages, persona, resources, startups, currentPath, completedStepIds } = parsed.data;
 
   const modelMessages = await convertToModelMessages(messages as UIMessage[]);
 
   const result = streamText({
     model: anthropic("claude-haiku-4-5-20251001"),
-    system: SYSTEM_PROMPT(persona, resources, startups.length),
+    system: SYSTEM_PROMPT(persona, resources, startups.length, currentPath, completedStepIds),
     messages: modelMessages,
     temperature: 0.3,
     stopWhen: stepCountIs(4),
@@ -184,31 +248,74 @@ export async function POST(req: Request) {
 
       suggestNextStep: tool({
         description:
-          "Given the user's current persona, suggest which Playbook step they should tackle next. Use when they ask 'what should I do this week' / 'where am I at' / 'what's next'.",
+          "Given the user's persona + current path + completed steps, suggest the right Playbook step to tackle next. Use when they ask 'what should I do this week' / 'where am I at' / 'what's next'. The tool intentionally picks the NEXT step in sequence relative to where they currently are — never the same page.",
         inputSchema: z.object({}).passthrough(),
         execute: async () => {
-          // Heuristic suggestion based on persona stage + goal
-          const map: Record<string, { stage: string; step_id: string }> = {
-            "Thinking|Just exploring":      { stage: "thinking-of-starting", step_id: "find-idea" },
-            "Thinking|Find funding":        { stage: "thinking-of-starting", step_id: "find-idea" },
-            "Starting|Get first customers": { stage: "starting", step_id: "business-validation" },
-            "Starting|Find funding":        { stage: "starting", step_id: "fund-small-business" },
-            "Starting|Hire":                { stage: "starting", step_id: "business-operations" },
-            "Starting|Just exploring":      { stage: "starting", step_id: "business-validation" },
-            "Growing|Find funding":         { stage: "growing", step_id: "growth-funding" },
-            "Growing|Hire":                 { stage: "growing", step_id: "workforce" },
+          // Default seed by (persona.stage, persona.goal). This is the
+          // "first ever recommendation" for someone with no progress.
+          const seed: Record<string, { stage: string; step_id: string }> = {
+            "Thinking|Just exploring":        { stage: "thinking-of-starting", step_id: "find-idea" },
+            "Thinking|Find funding":          { stage: "thinking-of-starting", step_id: "find-idea" },
+            "Thinking|Get first customers":   { stage: "thinking-of-starting", step_id: "find-idea" },
+            "Thinking|Hire":                  { stage: "thinking-of-starting", step_id: "business-skills" },
+            "Starting|Get first customers":   { stage: "starting", step_id: "business-validation" },
+            "Starting|Find funding":          { stage: "starting", step_id: "fund-small-business" },
+            "Starting|Hire":                  { stage: "starting", step_id: "business-operations" },
+            "Starting|Just exploring":        { stage: "starting", step_id: "business-validation" },
+            "Growing|Find funding":           { stage: "growing", step_id: "growth-funding" },
+            "Growing|Hire":                   { stage: "growing", step_id: "workforce" },
             "Growing|Expand internationally": { stage: "growing", step_id: "international-trade-2" },
-            "Growing|Get first customers":  { stage: "growing", step_id: "strategic-planning" },
-            "Closing|Just exploring":       { stage: "closing", step_id: "close-business" },
+            "Growing|Get first customers":    { stage: "growing", step_id: "strategic-planning" },
+            "Closing|Just exploring":         { stage: "closing", step_id: "close-business" },
           };
           const key = `${persona.stage}|${persona.goal}`;
-          const fallback = { stage: "starting", step_id: "business-validation" };
-          const pick = map[key] ?? fallback;
+          const seedPick = seed[key] ?? { stage: "starting", step_id: "business-validation" };
+
+          // If the user is on a step page right now, advance to the
+          // NEXT step in the same stage instead of recommending the
+          // same one. This is the fix for "I clicked Take me there
+          // and it sent me to the page I was already on."
+          const stepPathMatch = currentPath.match(/^\/playbook\/([^/]+)\/([^/?#]+)/);
+          let pick = seedPick;
+          let why = `Based on your stage (${persona.stage}) + goal (${persona.goal}).`;
+          if (stepPathMatch) {
+            const [, curStage, curStep] = stepPathMatch;
+            const sequence = STAGE_SEQUENCES[curStage] ?? [];
+            const idx = sequence.indexOf(curStep);
+            if (idx >= 0 && idx < sequence.length - 1) {
+              // Next step in same stage
+              pick = { stage: curStage, step_id: sequence[idx + 1] };
+              why = `The next step after "${curStep}" in this stage.`;
+            } else if (idx === sequence.length - 1) {
+              // Last step in stage → first step of next stage
+              const nextStageIdx = STAGE_ORDER.indexOf(curStage) + 1;
+              const nextStage = STAGE_ORDER[nextStageIdx];
+              if (nextStage && STAGE_SEQUENCES[nextStage]?.length > 0) {
+                pick = { stage: nextStage, step_id: STAGE_SEQUENCES[nextStage][0] };
+                why = `Done with "${curStage}" — the next stage is "${nextStage}".`;
+              }
+            }
+          }
+
+          // Skip steps the user has already completed
+          const stageSeq = STAGE_SEQUENCES[pick.stage] ?? [];
+          let curIdx = stageSeq.indexOf(pick.step_id);
+          while (
+            curIdx >= 0 &&
+            curIdx < stageSeq.length &&
+            completedStepIds.includes(`${pick.stage}/${stageSeq[curIdx]}`)
+          ) {
+            curIdx += 1;
+          }
+          if (curIdx >= 0 && curIdx < stageSeq.length) {
+            pick = { stage: pick.stage, step_id: stageSeq[curIdx] };
+          }
+
           return {
             href: `/playbook/${pick.stage}/${pick.step_id}`,
             stage: pick.stage,
             step_id: pick.step_id,
-            why: `Based on your stage (${persona.stage}) + goal (${persona.goal}).`,
+            why,
           };
         },
       }),

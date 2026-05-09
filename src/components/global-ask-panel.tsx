@@ -61,6 +61,7 @@ export function GlobalAskPanel() {
   const [input, setInput] = React.useState("");
   const [lastApplied, setLastApplied] = React.useState<FilterArgs | null>(null);
   const appliedToolCallIdsRef = React.useRef<Set<string>>(new Set());
+  const chatScrollRef = React.useRef<HTMLDivElement>(null);
 
   // Hide on the claim flow + admin (out of scope for the public assistant).
   // IMPORTANT: this is computed before any conditional hook calls but
@@ -168,32 +169,56 @@ export function GlobalAskPanel() {
     () =>
       new DefaultChatTransport({
         api: "/api/chat",
-        prepareSendMessagesRequest: ({ messages, body }) => ({
-          body: {
-            messages,
-            persona: { ...persona, demoName },
-            resources: topResources.map((r) => ({
-              title: r.title,
-              description: r.description,
-              topics: r.topics,
-              communities: r.communities,
-              link: r.link,
-            })),
-            startups: (startups ?? []).map((s) => ({
-              id: s.id,
-              name: s.name,
-              sector: s.sector,
-              stage: s.stage,
-              region: s.region,
-              city: s.city,
-              is_hiring: s.is_hiring,
-              description: s.description,
-            })),
-            ...(typeof body === "object" && body !== null ? body : {}),
-          },
-        }),
+        prepareSendMessagesRequest: ({ messages, body }) => {
+          // Read the visitor's progress on the spot so the assistant
+          // doesn't recommend a step they've already finished.
+          let completedStepIds: string[] = [];
+          if (typeof window !== "undefined") {
+            try {
+              const raw = window.localStorage.getItem(
+                "startup_state.playbook_progress"
+              );
+              if (raw) {
+                const parsed = JSON.parse(raw) as {
+                  completedStepIds?: string[];
+                };
+                if (Array.isArray(parsed.completedStepIds)) {
+                  completedStepIds = parsed.completedStepIds;
+                }
+              }
+            } catch {
+              /* ignore */
+            }
+          }
+          return {
+            body: {
+              messages,
+              persona: { ...persona, demoName },
+              currentPath: pathname,
+              completedStepIds,
+              resources: topResources.map((r) => ({
+                title: r.title,
+                description: r.description,
+                topics: r.topics,
+                communities: r.communities,
+                link: r.link,
+              })),
+              startups: (startups ?? []).map((s) => ({
+                id: s.id,
+                name: s.name,
+                sector: s.sector,
+                stage: s.stage,
+                region: s.region,
+                city: s.city,
+                is_hiring: s.is_hiring,
+                description: s.description,
+              })),
+              ...(typeof body === "object" && body !== null ? body : {}),
+            },
+          };
+        },
       }),
-    [persona, demoName, topResources, startups]
+    [persona, demoName, topResources, startups, pathname]
   );
 
   const { messages, sendMessage, status, error } = useChat({ transport });
@@ -226,6 +251,20 @@ export function GlobalAskPanel() {
       { afterMessageCount: messages.length, summary },
     ]);
   }, [personaSig, messages.length, persona]);
+
+  // Auto-scroll the chat content to the bottom whenever messages or
+  // streaming-text changes. Uses a small rAF so layout has settled
+  // before we scroll. Targets the inner scrollable div.
+  React.useEffect(() => {
+    const el = chatScrollRef.current;
+    if (!el) return;
+    const id = requestAnimationFrame(() => {
+      el.scrollTop = el.scrollHeight;
+    });
+    return () => cancelAnimationFrame(id);
+    // Stream "text-delta" events bump messages internally; depend on a
+    // stable signature so we re-run on each delta without spamming.
+  }, [messages, status]);
 
   // Listen for "open with seeded message" events from elsewhere on the
   // page (e.g. the persona bar's NL-input submit on /playbook landing).
@@ -417,7 +456,10 @@ export function GlobalAskPanel() {
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+            <div
+              ref={chatScrollRef}
+              className="flex-1 overflow-y-auto px-5 py-4 space-y-3"
+            >
               {messages.length === 0 && (
                 <div className="space-y-2">
                   <p className="eyebrow !mb-1">Try asking</p>
@@ -485,12 +527,49 @@ export function GlobalAskPanel() {
   );
 }
 
+// Filler openers we strip from assistant text (the model adds these
+// after tool calls; the user finds them annoying — see Round 11.7).
+const FILLER_OPENERS_RE =
+  /^(perfect|great(?:\s+question)?|sure(?:\s+thing)?|absolutely|of course|got it|awesome|nice|excellent)\s*[!.]\s*/i;
+
+function joinTextParts(parts: string[]): string {
+  // Walk text parts, joining with intelligent spacing so consecutive
+  // emissions across tool boundaries don't render as "launch.I've taken".
+  // Also strip filler openers from any part after the first (the model
+  // tends to restart with "Perfect." etc. after a tool call).
+  let out = "";
+  for (let i = 0; i < parts.length; i++) {
+    let chunk = parts[i];
+    if (i > 0) {
+      // Strip filler at start of this chunk
+      chunk = chunk.replace(FILLER_OPENERS_RE, "");
+    }
+    if (out.length === 0) {
+      out = chunk;
+      continue;
+    }
+    // If the previous output ended with a sentence terminator and the
+    // next chunk begins with a letter, ensure exactly one space between.
+    const prevEnd = out.slice(-1);
+    const nextStart = chunk.slice(0, 1);
+    const needsSpace =
+      /[.!?,;:]/.test(prevEnd) && /[A-Za-z0-9*_(\[]/.test(nextStart);
+    if (needsSpace && !chunk.startsWith(" ") && !chunk.startsWith("\n")) {
+      out += " ";
+    }
+    out += chunk;
+  }
+  // Final pass: strip filler at the very start (in case the entire
+  // first chunk was a filler opener)
+  return out.replace(FILLER_OPENERS_RE, "");
+}
+
 function Bubble({ message }: { message: UIMessage }) {
   const role = message.role;
-  const text = message.parts
+  const textParts = message.parts
     .filter((p): p is { type: "text"; text: string } => p.type === "text")
-    .map((p) => p.text)
-    .join("");
+    .map((p) => p.text);
+  const text = role === "assistant" ? joinTextParts(textParts) : textParts.join("");
 
   // Tool-result chips — each suggestNextStep / goToPlaybookStep tool
   // call renders as a "Take me there →" button rather than auto-

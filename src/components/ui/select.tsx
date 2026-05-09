@@ -61,20 +61,32 @@ export const SelectContent = React.forwardRef<
 ));
 SelectContent.displayName = "SelectContent";
 
+type SelectItemProps = React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> & {
+  /** Optional left dot color (hex) — useful for sector-tinted options */
+  dotColor?: string;
+};
+
 export const SelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({ className, children, ...props }, ref) => (
+  SelectItemProps
+>(({ className, children, dotColor, ...props }, ref) => (
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-pointer select-none items-center rounded-sm py-2 pl-3 pr-8 text-sm outline-none",
+      "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm py-1.5 pl-3 pr-8 text-sm outline-none",
       "data-[highlighted]:bg-background-alt data-[state=checked]:font-semibold",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
     {...props}
   >
+    {dotColor ? (
+      <span
+        className="h-2 w-2 rounded-full shrink-0"
+        style={{ backgroundColor: dotColor }}
+        aria-hidden
+      />
+    ) : null}
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>

@@ -72,11 +72,11 @@ export function GlobalAskPanel() {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/auth");
 
-  const isNavigator = pathname.startsWith("/navigator");
+  const isPlaybook = pathname.startsWith("/playbook");
   const isMap = pathname.startsWith("/startups");
   const isTalent = pathname.startsWith("/careers");
 
-  const persona: Persona = isNavigator
+  const persona: Persona = isPlaybook
     ? paramsToPersona(searchParams)
     : EMPTY_PERSONA;
 
@@ -186,34 +186,85 @@ export function GlobalAskPanel() {
 
   const { messages, sendMessage, status, error } = useChat({ transport });
 
-  // Watch for applyMapFilters tool-call results from the assistant.
-  // When one arrives that we haven't seen before, push the URL update
-  // so the live map applies it. Only fires when the user is on /startups.
+  // Watch for tool-call results from the assistant and act on them
+  // client-side. Each tool has a deduped handler keyed on toolCallId.
   React.useEffect(() => {
-    if (!pathname.startsWith("/startups")) return;
     for (const msg of messages) {
       for (const part of msg.parts) {
-        // The tool-result part name in AI SDK v6 is `tool-<toolName>` with input
-        const isApply =
-          (part as { type?: string }).type === "tool-applyMapFilters";
-        if (!isApply) continue;
+        const partType = (part as { type?: string }).type ?? "";
         const tcId = (part as { toolCallId?: string }).toolCallId;
         if (!tcId || appliedToolCallIdsRef.current.has(tcId)) continue;
-        const inp = (part as { input?: FilterArgs }).input;
-        if (!inp) continue;
 
-        appliedToolCallIdsRef.current.add(tcId);
-        const sp = new URLSearchParams(searchParams);
-        // Wipe any existing filter params so we don't accumulate
-        for (const k of ["sector", "stage", "region", "revenue", "hiring"]) {
-          sp.delete(k);
+        // applyMapFilters → push URL on /startups (no-op elsewhere)
+        if (partType === "tool-applyMapFilters" && pathname.startsWith("/startups")) {
+          const inp = (part as { input?: FilterArgs }).input;
+          if (!inp) continue;
+          appliedToolCallIdsRef.current.add(tcId);
+          const sp = new URLSearchParams(searchParams);
+          for (const k of ["sector", "stage", "region", "revenue", "hiring"]) sp.delete(k);
+          for (const v of inp.sectors ?? []) sp.append("sector", v);
+          for (const v of inp.stages ?? []) sp.append("stage", v);
+          for (const v of inp.regions ?? []) sp.append("region", v);
+          if (inp.hiringOnly) sp.set("hiring", "true");
+          router.replace(`/startups?${sp.toString()}`, { scroll: false });
+          setLastApplied(inp);
+          continue;
         }
-        for (const v of inp.sectors ?? []) sp.append("sector", v);
-        for (const v of inp.stages ?? []) sp.append("stage", v);
-        for (const v of inp.regions ?? []) sp.append("region", v);
-        if (inp.hiringOnly) sp.set("hiring", "true");
-        router.replace(`/startups?${sp.toString()}`, { scroll: false });
-        setLastApplied(inp);
+
+        // goToPlaybookStep / suggestNextStep → navigate
+        if (
+          partType === "tool-goToPlaybookStep" ||
+          partType === "tool-suggestNextStep"
+        ) {
+          const out = (part as { output?: { href?: string } }).output;
+          if (!out?.href) continue;
+          appliedToolCallIdsRef.current.add(tcId);
+          // Forward existing persona params through
+          const qs = searchParams.toString();
+          router.push(qs ? `${out.href}?${qs}` : out.href);
+          continue;
+        }
+
+        // setPlaybookPersona → update URL + localStorage so the persona bar
+        // and the rest of the site see it instantly
+        if (partType === "tool-setPlaybookPersona") {
+          const inp = (part as {
+            input?: {
+              stage?: string;
+              sector?: string;
+              region?: string;
+              communities?: string[];
+              goal?: string;
+            };
+          }).input;
+          if (!inp) continue;
+          appliedToolCallIdsRef.current.add(tcId);
+          const sp = new URLSearchParams(searchParams);
+          if (inp.stage) sp.set("stage", inp.stage);
+          if (inp.sector) sp.set("sector", inp.sector);
+          if (inp.region) sp.set("region", inp.region);
+          if (inp.goal) sp.set("goal", inp.goal);
+          if (inp.communities && inp.communities.length > 0) {
+            sp.delete("community");
+            for (const c of inp.communities) sp.append("community", c);
+          }
+          // Persist to LS so it survives navigation off the current page
+          try {
+            const stored = window.localStorage.getItem("startup_state.persona");
+            const merged = {
+              ...(stored ? JSON.parse(stored) : {}),
+              ...inp,
+            };
+            window.localStorage.setItem(
+              "startup_state.persona",
+              JSON.stringify(merged)
+            );
+          } catch {
+            /* localStorage may be disabled */
+          }
+          router.replace(`${pathname}?${sp.toString()}`, { scroll: false });
+          continue;
+        }
       }
     }
   }, [messages, pathname, router, searchParams]);
@@ -225,8 +276,8 @@ export function GlobalAskPanel() {
   };
 
   const suggestions = React.useMemo(
-    () => buildSuggestions({ persona, isMap, isTalent, isNavigator }),
-    [persona, isMap, isTalent, isNavigator]
+    () => buildSuggestions({ persona, isMap, isTalent, isPlaybook }),
+    [persona, isMap, isTalent, isPlaybook]
   );
 
   const heading =
@@ -409,16 +460,16 @@ function buildSuggestions({
   persona,
   isMap,
   isTalent,
-  isNavigator,
+  isPlaybook,
 }: {
   persona: Persona;
   isMap: boolean;
   isTalent: boolean;
-  isNavigator: boolean;
+  isPlaybook: boolean;
 }): string[] {
   const out: string[] = [];
 
-  if (isNavigator) {
+  if (isPlaybook) {
     if (persona.goal === "Find funding") {
       out.push("Which of these is best for a first non-dilutive grant?");
       out.push("Compare SBIR/STTR routes for someone at my stage.");

@@ -59,19 +59,34 @@ const STAGES = [
 ] as const;
 const REGIONS = ["Wasatch Front", "Northern Utah", "Southern Utah", "Rural"] as const;
 
+const PLAYBOOK_STAGES = ["thinking-of-starting", "starting", "growing", "closing"] as const;
+const PERSONA_STAGES = ["Thinking", "Starting", "Growing", "Closing"] as const;
+const COMMUNITIES_LIST = ["Woman-owned", "Veteran", "Student", "Multicultural", "New American"] as const;
+const GOALS_LIST = [
+  "Find funding",
+  "Get first customers",
+  "Hire",
+  "Expand internationally",
+  "Just exploring",
+] as const;
+
 const SYSTEM_PROMPT = (
   persona: z.infer<typeof PersonaContextSchema>,
   resources: z.infer<typeof ResourceSnippetSchema>[],
   startupCount: number
 ) => `You are the Startup State Navigator — an assistant for Utah founders + investors + job seekers, deployed by the Utah Governor's Office of Economic Opportunity (GOED).
 
-You can help with two domains:
-1. **Resources** — pick the right state-supported program from the list below.
-2. **Startups + Map** — answer questions about Utah companies and filter the live map for the user.
+You can help across the entire site:
+1. **The Playbook** (/playbook) — 4 lifecycle stages, 19 steps, each with personalized guidance + cited Utah programs. Send users to the right step page.
+2. **The Map** (/startups) — the Utah startup map. Apply filters or surface specific companies.
+3. **Resources** — recommend specific state-supported programs from the list below.
 
-# Tools
-- \`applyMapFilters\` — apply sector / stage / region / hiring filters to the live map. Use this whenever the user asks something like "show me biotech companies" or "filter to Series A in SLC".
-- \`findStartups\` — search the in-memory list of ${startupCount} Utah startups by criteria. Use this when the user asks for specific companies or counts.
+# Tools (call them when the user asks for any of these)
+- \`goToPlaybookStep\` — navigate the user to a specific Playbook step ("show me the registration step", "where do I start?")
+- \`setPlaybookPersona\` — fill the persona bar from the conversation ("I'm a veteran founder in manufacturing")
+- \`suggestNextStep\` — recommend which Playbook step the user should tackle next given their persona
+- \`applyMapFilters\` — apply sector / stage / region / hiring filters to the live map ("show me biotech companies", "filter to Series A in SLC")
+- \`findStartups\` — search the in-memory list of ${startupCount} Utah startups by criteria ("how many Wasatch Front fintechs?")
 
 # About this user
 - Stage: ${persona.stage}
@@ -118,6 +133,77 @@ export async function POST(req: Request) {
     temperature: 0.3,
     stopWhen: stepCountIs(4),
     tools: {
+      goToPlaybookStep: tool({
+        description:
+          "Navigate the user to a specific Playbook step. Use whenever they ask 'where do I start' / 'take me to the funding step' / 'show me how to register my business'. If you only know the stage, omit step_id and the user lands on the stage hub.",
+        inputSchema: z.object({
+          stage: z
+            .enum(PLAYBOOK_STAGES)
+            .describe("Lifecycle stage slug"),
+          step_id: z
+            .string()
+            .optional()
+            .describe(
+              "The step's slug (e.g. 'business-validation', 'registration', 'fund-small-business'). Omit to land on the stage hub."
+            ),
+        }),
+        execute: async (args) => {
+          return {
+            href: args.step_id
+              ? `/playbook/${args.stage}/${args.step_id}`
+              : `/playbook/${args.stage}`,
+            stage: args.stage,
+            step_id: args.step_id ?? null,
+          };
+        },
+      }),
+
+      setPlaybookPersona: tool({
+        description:
+          "Fill the user's persona based on the conversation. Use when they describe themselves ('I'm a veteran starting a manufacturing company in Ogden') so the entire site personalizes for them.",
+        inputSchema: z.object({
+          stage: z.enum(PERSONA_STAGES).optional(),
+          sector: z.enum(SECTORS).optional(),
+          region: z.enum(REGIONS).optional(),
+          communities: z.array(z.enum(COMMUNITIES_LIST)).optional(),
+          goal: z.enum(GOALS_LIST).optional(),
+        }),
+        execute: async (args) => {
+          return { applied: args };
+        },
+      }),
+
+      suggestNextStep: tool({
+        description:
+          "Given the user's current persona, suggest which Playbook step they should tackle next. Use when they ask 'what should I do this week' / 'where am I at' / 'what's next'.",
+        inputSchema: z.object({}).passthrough(),
+        execute: async () => {
+          // Heuristic suggestion based on persona stage + goal
+          const map: Record<string, { stage: string; step_id: string }> = {
+            "Thinking|Just exploring":      { stage: "thinking-of-starting", step_id: "find-idea" },
+            "Thinking|Find funding":        { stage: "thinking-of-starting", step_id: "find-idea" },
+            "Starting|Get first customers": { stage: "starting", step_id: "business-validation" },
+            "Starting|Find funding":        { stage: "starting", step_id: "fund-small-business" },
+            "Starting|Hire":                { stage: "starting", step_id: "business-operations" },
+            "Starting|Just exploring":      { stage: "starting", step_id: "business-validation" },
+            "Growing|Find funding":         { stage: "growing", step_id: "growth-funding" },
+            "Growing|Hire":                 { stage: "growing", step_id: "workforce" },
+            "Growing|Expand internationally": { stage: "growing", step_id: "international-trade-2" },
+            "Growing|Get first customers":  { stage: "growing", step_id: "strategic-planning" },
+            "Closing|Just exploring":       { stage: "closing", step_id: "close-business" },
+          };
+          const key = `${persona.stage}|${persona.goal}`;
+          const fallback = { stage: "starting", step_id: "business-validation" };
+          const pick = map[key] ?? fallback;
+          return {
+            href: `/playbook/${pick.stage}/${pick.step_id}`,
+            stage: pick.stage,
+            step_id: pick.step_id,
+            why: `Based on your stage (${persona.stage}) + goal (${persona.goal}).`,
+          };
+        },
+      }),
+
       applyMapFilters: tool({
         description:
           "Apply filters to the live Utah Startup Map for the user. Use whenever they ask to narrow the map view.",

@@ -27,6 +27,45 @@ import { renderMarkdown } from "@/lib/markdown";
 
 export const dynamic = "force-dynamic";
 
+const BASE_URL = "https://startup-state-opal.vercel.app";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ stage: string; step: string }>;
+}) {
+  const { stage: stageSlug, step: stepId } = await params;
+  const stageEnum = SLUG_TO_STAGE[stageSlug];
+  const step = await fetchStep(stageSlug, stepId);
+  if (!step || !stageEnum) return {};
+
+  const description =
+    step.body_md
+      .split("\n")
+      .find((l) => l.trim().length > 0)
+      ?.replace(/^#+\s+/, "")
+      .slice(0, 160) ?? `Step ${step.step_index}: ${step.title}.`;
+  const url = `${BASE_URL}/playbook/${stageSlug}/${stepId}`;
+
+  return {
+    title: `${step.title} · Utah Startup Playbook`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${step.title} · Utah Startup Playbook`,
+      description,
+      url,
+      type: "article",
+      siteName: "Startup State",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${step.title} · Utah Startup Playbook`,
+      description,
+    },
+  };
+}
+
 const ROLE_LABEL: Record<string, string> = {
   program: "Program",
   form: "Form",
@@ -61,8 +100,46 @@ export default async function StepPage({
   const groupedLinks = groupLinks(step.links);
   const bodyHtml = renderMarkdown(step.body_md);
 
+  // JSON-LD structured data (Article schema). Helps Google + AI agents
+  // understand this is canonical guidance content.
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: step.title,
+    articleSection: STAGE_LABEL[stageEnum],
+    description: step.body_md.split("\n").find((l) => l.trim().length > 0)?.slice(0, 240) ?? "",
+    inLanguage: "en-US",
+    isAccessibleForFree: true,
+    url: `${BASE_URL}/playbook/${stageSlug}/${step.step_id}`,
+    publisher: {
+      "@type": "Organization",
+      name: "Utah Governor's Office of Economic Opportunity",
+      url: "https://business.utah.gov",
+    },
+    datePublished: step.ingested_at,
+    dateModified: step.edited_at ?? step.ingested_at,
+    keywords: [
+      "Utah startup",
+      "entrepreneur",
+      stageSlug,
+      step.title,
+      ...step.key_claims.slice(0, 3),
+    ],
+    isPartOf: {
+      "@type": "CreativeWorkSeries",
+      name: "Utah Startup Playbook",
+      url: `${BASE_URL}/playbook`,
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        // structured-data JSON is trusted (we generate it server-side from
+        // our own DB), so dangerouslySetInnerHTML is appropriate here
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <Nav />
       <Suspense fallback={null}>
         <PersonaBar />

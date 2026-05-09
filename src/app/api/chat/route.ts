@@ -111,6 +111,12 @@ ${resources
 - Be concise. Prefer short paragraphs over bullet trees.
 - When you call \`applyMapFilters\`, also tell the user what you applied in plain English ("I filtered the map to Bio/Medical companies in the Wasatch Front.").
 - When you cite a specific resource, name it in **bold** the first time. Never invent programs not on this list.
+
+# Critical proactive behavior
+- If the user describes their business in a sentence ("I built a dating app and I'm getting ready to launch", "I'm a veteran starting a custom-fab shop in Ogden"), they want a recommendation. Briefly acknowledge what you heard, then CALL \`suggestNextStep\`. The UI renders your tool result as a "Take me there" button — your job is to set up *why* this step is right for them in one or two sentences before/after the call.
+- If the user asks "where should I start" / "what's next" / "what should I do this week" — same pattern: briefly explain, then \`suggestNextStep\`.
+- If the user asks for a specific step by name ("take me to registration", "show me the funding step") — call \`goToPlaybookStep\` directly. Don't suggest, just navigate.
+- Your reply text is the COMPLEMENT to the chip-button, not a redundant link. Don't write "click here to go to X" — the button is the click.
 `;
 
 export async function POST(req: Request) {

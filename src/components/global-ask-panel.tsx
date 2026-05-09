@@ -6,7 +6,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import * as Dialog from "@radix-ui/react-dialog";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Send, X, Loader2 } from "lucide-react";
+import { Send, X, Loader2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   EMPTY_PERSONA,
@@ -186,6 +186,59 @@ export function GlobalAskPanel() {
 
   const { messages, sendMessage, status, error } = useChat({ transport });
 
+  // Track persona changes that happen during an active chat thread.
+  // We don't reset the thread (that would lose context), but we DO
+  // surface a small "Persona updated: ..." banner inside the chat so
+  // the user understands the assistant's next reply will use the new
+  // persona — fixes the drift from Round 11 (chat had stale persona).
+  const personaSig = `${persona.stage}|${persona.sector}|${persona.region}|${[...persona.communities].sort().join(",")}|${persona.goal}|${persona.revenue}`;
+  const prevSigRef = React.useRef<string>(personaSig);
+  const [personaUpdates, setPersonaUpdates] = React.useState<
+    { afterMessageCount: number; summary: string }[]
+  >([]);
+  React.useEffect(() => {
+    if (prevSigRef.current === personaSig) return;
+    prevSigRef.current = personaSig;
+    if (messages.length === 0) return; // first set of persona is not an update
+    const summary = [
+      persona.stage,
+      persona.sector,
+      persona.region,
+      ...persona.communities,
+      persona.goal,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    setPersonaUpdates((prev) => [
+      ...prev,
+      { afterMessageCount: messages.length, summary },
+    ]);
+  }, [personaSig, messages.length, persona]);
+
+  // Listen for "open with seeded message" events from elsewhere on the
+  // page (e.g. the persona bar's NL-input submit on /playbook landing).
+  // The event opens the FAB and immediately sends the seed text as the
+  // user's first message, kicking off the assistant's response.
+  React.useEffect(() => {
+    const onSeed = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ text?: string }>).detail;
+      const text = detail?.text?.trim();
+      if (!text) return;
+      setOpen(true);
+      // Defer the send so the dialog can mount + the transport's
+      // current persona snapshot is fresh
+      setTimeout(() => {
+        sendMessage({ text });
+      }, 50);
+    };
+    window.addEventListener("playbook-ask-with-seed", onSeed as EventListener);
+    return () =>
+      window.removeEventListener(
+        "playbook-ask-with-seed",
+        onSeed as EventListener
+      );
+  }, [sendMessage]);
+
   // Watch for tool-call results from the assistant and act on them
   // client-side. Each tool has a deduped handler keyed on toolCallId.
   React.useEffect(() => {
@@ -211,17 +264,14 @@ export function GlobalAskPanel() {
           continue;
         }
 
-        // goToPlaybookStep / suggestNextStep → navigate
+        // goToPlaybookStep / suggestNextStep — DON'T auto-navigate.
+        // The chat bubble renders a chip-button so the user clicks
+        // through deliberately. Mark as "applied" so we don't re-render.
         if (
           partType === "tool-goToPlaybookStep" ||
           partType === "tool-suggestNextStep"
         ) {
-          const out = (part as { output?: { href?: string } }).output;
-          if (!out?.href) continue;
           appliedToolCallIdsRef.current.add(tcId);
-          // Forward existing persona params through
-          const qs = searchParams.toString();
-          router.push(qs ? `${out.href}?${qs}` : out.href);
           continue;
         }
 
@@ -275,9 +325,17 @@ export function GlobalAskPanel() {
     setInput("");
   };
 
+  const hasPersona = searchParams.has("stage");
   const suggestions = React.useMemo(
-    () => buildSuggestions({ persona, isMap, isTalent, isPlaybook }),
-    [persona, isMap, isTalent, isPlaybook]
+    () =>
+      buildSuggestions({
+        persona,
+        isMap,
+        isTalent,
+        isPlaybook,
+        hasPersona,
+      }),
+    [persona, isMap, isTalent, isPlaybook, hasPersona]
   );
 
   const heading =
@@ -362,8 +420,17 @@ export function GlobalAskPanel() {
                 </div>
               )}
 
-              {messages.map((m) => (
-                <Bubble key={m.id} message={m} />
+              {messages.map((m, idx) => (
+                <React.Fragment key={m.id}>
+                  <Bubble message={m} />
+                  {/* Show persona-update banner just before the next
+                      message after the change happened */}
+                  {personaUpdates
+                    .filter((u) => u.afterMessageCount === idx + 1)
+                    .map((u, i) => (
+                      <PersonaUpdateBanner key={`${idx}-${i}`} summary={u.summary} />
+                    ))}
+                </React.Fragment>
               ))}
 
               {status === "streaming" && (
@@ -411,7 +478,23 @@ function Bubble({ message }: { message: UIMessage }) {
     .filter((p): p is { type: "text"; text: string } => p.type === "text")
     .map((p) => p.text)
     .join("");
-  if (!text) return null;
+
+  // Tool-result chips — each suggestNextStep / goToPlaybookStep tool
+  // call renders as a "Take me there →" button rather than auto-
+  // navigating. User stays in control.
+  type StepNavOutput = { href: string; stage?: string; step_id?: string | null; why?: string };
+  type ToolPart = { type: string; toolCallId: string; output?: StepNavOutput };
+  const stepNavTools: ToolPart[] = message.parts
+    .map((p) => p as ToolPart)
+    .filter((p) => {
+      const t = p.type ?? "";
+      return (
+        (t === "tool-suggestNextStep" || t === "tool-goToPlaybookStep") &&
+        Boolean(p.output?.href)
+      );
+    });
+
+  if (!text && stepNavTools.length === 0) return null;
   return (
     <div className={role === "user" ? "flex justify-end" : "flex justify-start"}>
       <div
@@ -422,12 +505,54 @@ function Bubble({ message }: { message: UIMessage }) {
         }`}
       >
         {role === "assistant" ? (
-          <Markdown text={text} />
+          <>
+            {text ? <Markdown text={text} /> : null}
+            {stepNavTools.length > 0 ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {stepNavTools.map((p) =>
+                  p.output ? (
+                    <StepNavChip
+                      key={p.toolCallId}
+                      href={p.output.href}
+                      why={p.output.why}
+                    />
+                  ) : null
+                )}
+              </div>
+            ) : null}
+          </>
         ) : (
           <span className="whitespace-pre-wrap">{text}</span>
         )}
       </div>
     </div>
+  );
+}
+
+function PersonaUpdateBanner({ summary }: { summary: string }) {
+  return (
+    <div className="flex justify-center my-1">
+      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bright-green/15 text-primary text-[11px] font-semibold">
+        <span className="opacity-70 font-normal">Persona updated:</span>
+        <span>{summary}</span>
+      </div>
+    </div>
+  );
+}
+
+function StepNavChip({ href, why }: { href: string; why?: string }) {
+  const sp = useSearchParams();
+  const qs = sp.toString();
+  const target = qs ? `${href}?${qs}` : href;
+  return (
+    <a
+      href={target}
+      className="inline-flex items-center gap-1.5 h-9 rounded-md bg-primary px-3.5 text-xs font-semibold text-white hover:bg-primary/90 transition-colors"
+      title={why}
+    >
+      Take me there
+      <ArrowRight className="h-3 w-3" />
+    </a>
   );
 }
 
@@ -456,41 +581,73 @@ function describeApplied(f: FilterArgs): string {
   return bits.length ? bits.join(" · ") : "all startups";
 }
 
+/**
+ * Plain-language starter prompts. Persona-aware on the Playbook + Map
+ * surfaces — they're built from stage + goal + community combinations,
+ * NOT from generic VC jargon (no SBIR/STTR unless the user asks). Cap
+ * at 4. The first slot is always a "where do I start" call so there's
+ * a one-click path to a recommendation even when the user is staring
+ * blankly at the chat.
+ */
 function buildSuggestions({
   persona,
   isMap,
   isTalent,
   isPlaybook,
+  hasPersona,
 }: {
   persona: Persona;
   isMap: boolean;
   isTalent: boolean;
   isPlaybook: boolean;
+  hasPersona: boolean;
 }): string[] {
   const out: string[] = [];
 
-  if (isPlaybook) {
+  if (isPlaybook && hasPersona) {
+    // Playbook with a real persona — use stage + goal + community
+    out.push("What should I do this week?");
+
     if (persona.goal === "Find funding") {
-      out.push("Which of these is best for a first non-dilutive grant?");
-      out.push("Compare SBIR/STTR routes for someone at my stage.");
+      out.push("Walk me through Utah's funding programs in plain English.");
+    } else if (persona.goal === "Get first customers") {
+      out.push("How do other Utah founders in my sector landed first customers?");
+    } else if (persona.goal === "Hire") {
+      out.push("Which Utah programs help with hiring and workforce?");
+    } else if (persona.goal === "Expand internationally") {
+      out.push("What's involved in selling internationally from Utah?");
+    } else {
+      out.push("Help me figure out the right next step.");
     }
-    if (persona.communities.includes("Veteran")) {
-      out.push("What veteran-specific programs should I prioritize?");
-    }
-    if (persona.communities.includes("Woman-owned")) {
-      out.push("Which programs prioritize women-owned businesses?");
-    }
-    if (persona.region !== "Wasatch Front") {
+
+    if (persona.communities.length > 0) {
+      const c = persona.communities[0].toLowerCase();
+      out.push(`Are there programs specifically for ${c} founders?`);
+    } else if (persona.region && persona.region !== "Wasatch Front") {
       out.push(`Are there programs specifically for ${persona.region}?`);
+    } else {
+      out.push("Which of these is the easiest to start with?");
     }
-    out.push("Which of these resources is the easiest to start with?");
+  } else if (isPlaybook) {
+    // Playbook without persona — recommend personalizing first
+    out.push("Where should I start?");
+    out.push("How do I personalize this for my business?");
+    out.push("What resources does Utah have for founders?");
   } else if (isMap) {
-    out.push("How does Utah's startup ecosystem compare to Denver or Boise?");
-    out.push("Which sectors are growing fastest in Utah?");
-    out.push("Where are the most-funded companies based — Lehi or SLC?");
+    if (hasPersona && persona.sector !== "Other") {
+      out.push(`Show me ${persona.sector} companies in Utah.`);
+    } else {
+      out.push("Show me bio companies that are hiring.");
+    }
+    out.push("Which Utah cities have the most startups?");
+    out.push("What sectors are growing fastest in Utah?");
   } else if (isTalent) {
-    out.push("Which Utah companies are hiring software engineers right now?");
-    out.push("How does Utah's talent pipeline differ from the Bay Area?");
+    out.push("Which Utah companies are hiring right now?");
+    if (hasPersona && persona.sector !== "Other") {
+      out.push(`Which ${persona.sector} companies are hiring?`);
+    } else {
+      out.push("Which Utah companies are hiring software engineers?");
+    }
     out.push("What benefits do Utah startups typically offer relocators?");
   } else {
     out.push("What makes Utah the best state to start a company?");

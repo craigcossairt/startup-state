@@ -191,6 +191,16 @@ export function PersonaBar() {
       revenue: (inferred.persona.revenue as Persona["revenue"]) ?? EMPTY_PERSONA.revenue,
     };
     commit(p);
+    // Open the FAB chat and send the user's original NL sentence as the
+    // first message. The assistant has the freshly-committed persona in
+    // its system prompt and will call suggestNextStep to recommend a
+    // step, rendering as a chip-button the user can click to navigate.
+    const seed = nlInput.trim();
+    if (seed) {
+      window.dispatchEvent(
+        new CustomEvent("playbook-ask-with-seed", { detail: { text: seed } })
+      );
+    }
     setInferred(null);
     setNlInput("");
   };

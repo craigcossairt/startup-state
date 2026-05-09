@@ -1,10 +1,12 @@
 /**
  * /playbook/<stage>/<step> — the step page.
  *
- * MVP layout (M3): renders canonical content + matched programs +
- * curated further-reading. The AI-synthesized "this step, for you"
- * block + cited programs row + "your week" callout land in M4 inside
- * <StepSynthesisPanel> (currently a placeholder section).
+ * Layout: canonical body (markdown) + step-matched programs panel
+ * (deterministic; no Claude call) + curated outbound links + prev/next.
+ *
+ * Personalization happens in the persona-aware FAB chat that lives in
+ * the root layout, not on this page. (See ADR-0002 + Round 11 pivot:
+ * per-step AI synthesis was redundant; chat is the persistent guide.)
  */
 import Link from "next/link";
 import { Suspense } from "react";
@@ -14,7 +16,7 @@ import { Nav } from "@/components/nav";
 import { PersonaBar } from "@/components/playbook/persona-bar";
 import { StepCompleteToggle } from "@/components/playbook/step-complete-toggle";
 import { StepNavFooter } from "@/components/playbook/step-nav-footer";
-import { StepSynthesisPanel } from "@/components/playbook/step-synthesis-panel";
+import { StepMatchedPrograms } from "@/components/playbook/step-matched-programs";
 import {
   fetchStep,
   fetchStepsForStage,
@@ -184,10 +186,10 @@ export default async function StepPage({
           </div>
         </section>
 
-        {/* AI SYNTHESIS — streams from /api/playbook/synthesize, cached
-            on (step_id, persona_hash) in playbook_synthesis. */}
+        {/* STEP-MATCHED PROGRAMS — deterministic, persona-aware. The
+            chat FAB is the persistent personalization layer. */}
         <Suspense fallback={null}>
-          <StepSynthesisPanel stepId={step.step_id} />
+          <StepMatchedPrograms stepId={step.step_id} />
         </Suspense>
 
         {/* CANONICAL BODY */}

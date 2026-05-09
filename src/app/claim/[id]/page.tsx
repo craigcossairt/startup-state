@@ -45,7 +45,7 @@ export default async function ClaimPage({ params }: Props) {
           className="inline-flex items-center gap-1 text-sm text-foreground-muted hover:text-foreground"
         >
           <ArrowLeft className="h-3 w-3" />
-          Back to {startup.name}
+          Back to map
         </Link>
 
         <div className="flex items-start gap-4">

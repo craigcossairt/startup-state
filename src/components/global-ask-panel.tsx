@@ -35,6 +35,19 @@ export function GlobalAskPanel() {
   const searchParams = useSearchParams();
   const [open, setOpen] = React.useState(false);
   const [resources, setResources] = React.useState<Resource[] | null>(null);
+  const [footerVisible, setFooterVisible] = React.useState(false);
+
+  // Watch for the footer entering the viewport so the FAB lifts above it
+  React.useEffect(() => {
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+    const obs = new IntersectionObserver(
+      (entries) => setFooterVisible(entries[0].isIntersecting),
+      { rootMargin: "0px 0px -40px 0px" }
+    );
+    obs.observe(footer);
+    return () => obs.disconnect();
+  }, [pathname]);
 
   // Hide on the claim flow + admin (out of scope for the public assistant)
   const hideOn =
@@ -121,7 +134,10 @@ export function GlobalAskPanel() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="fixed right-4 sm:right-6 bottom-4 sm:bottom-6 z-30 inline-flex items-center gap-2 h-11 sm:h-12 rounded-full bg-midnight text-white pl-2.5 pr-4 sm:pl-3 sm:pr-5 shadow-lg hover:bg-onyx transition-colors group"
+        className={
+          "fixed right-4 sm:right-6 z-30 inline-flex items-center gap-2 h-11 sm:h-12 rounded-full bg-midnight text-white pl-2.5 pr-4 sm:pl-3 sm:pr-5 shadow-lg hover:bg-onyx transition-all duration-300 group " +
+          (footerVisible ? "bottom-[19rem] sm:bottom-[16rem]" : "bottom-4 sm:bottom-6")
+        }
         aria-label="Ask the Navigator"
       >
         <span className="grid h-7 w-7 place-items-center rounded-full bg-white">

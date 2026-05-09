@@ -214,7 +214,7 @@ export function SaveSearchButton({
 
               <p className="text-[11px] text-foreground-muted leading-snug pt-1 border-t border-border">
                 We don&apos;t share your email. One-click unsubscribe in every
-                digest. Audit log captures the timestamp + IP.
+                digest.
               </p>
             </form>
           )}

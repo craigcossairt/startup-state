@@ -67,8 +67,12 @@ export function MapFilters({
 
   return (
     <div className="flex flex-wrap items-center gap-2 px-6 py-3 border-b border-white/10 bg-midnight/95 backdrop-blur text-foreground-on-dark">
-      <span className="eyebrow !text-white/60 !mb-0 mr-2 hidden sm:inline">
+      <span className="eyebrow !text-white/60 !mb-0 mr-1 hidden sm:inline">
         Filter
+      </span>
+      <span className="inline-flex items-center gap-1.5 text-xs tabular-nums font-medium text-white/85 mr-1">
+        <span className="font-extrabold text-white text-sm">{shown}</span>
+        <span className="text-white/55">/ {total}</span>
       </span>
 
       <FilterPopover
@@ -183,9 +187,6 @@ export function MapFilters({
           <Plus className="h-3 w-3" />
           Add your startup
         </Link>
-        <div className="text-xs tabular-nums text-white/70 hidden lg:block">
-          <span className="font-semibold text-white">{shown}</span> of {total}
-        </div>
       </div>
     </div>
   );
@@ -204,12 +205,11 @@ function describeMapFilter(state: MapFilterState): string {
 function FilterPopover({
   label,
   active,
-  count,
   children,
 }: {
   label: string;
   active: boolean;
-  count: number;
+  count?: number;
   children: React.ReactNode;
 }) {
   return (
@@ -224,11 +224,6 @@ function FilterPopover({
       >
         <Filter className="h-3 w-3" />
         {label}
-        {active && (
-          <span className="rounded-full bg-white/20 px-1.5 text-[10px]">
-            {count}
-          </span>
-        )}
         <ChevronDown className="h-3 w-3 opacity-70" />
       </Popover.Trigger>
       <Popover.Portal>

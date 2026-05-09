@@ -55,27 +55,27 @@ export function WelcomeBack() {
   const ago = relativeTime(new Date(saved.updatedAt));
 
   return (
-    <div className="relative z-20 border-b border-white/10 bg-bright-green/15 backdrop-blur">
-      <div className="mx-auto max-w-[1200px] px-6 h-12 flex items-center gap-3 text-xs">
-        <span className="hidden sm:inline-flex items-center justify-center h-5 w-5 rounded-full bg-bright-green/30 text-bright-green text-[10px] font-extrabold">
+    <div className="relative z-20 border-b border-primary/30 bg-primary text-white">
+      <div className="mx-auto max-w-[1200px] px-6 h-12 flex items-center gap-3 text-sm">
+        <span className="hidden sm:inline-flex items-center justify-center h-5 w-5 rounded-full bg-white/20 text-white text-[11px] font-extrabold">
           ↻
         </span>
-        <span className="text-white/85">
+        <span className="font-medium">
           Welcome back. We saved your last view {ago}.
         </span>
         <Link
           href={href}
-          className="ml-auto inline-flex items-center gap-1 font-semibold text-bright-green hover:underline"
+          className="ml-auto inline-flex items-center gap-1 font-bold underline-offset-2 hover:underline"
         >
           {label}
-          <ArrowRight className="h-3 w-3" />
+          <ArrowRight className="h-3.5 w-3.5" />
         </Link>
         <button
           onClick={() => setDismissed(true)}
-          className="h-6 w-6 inline-flex items-center justify-center rounded text-white/60 hover:text-white hover:bg-white/10"
+          className="h-7 w-7 inline-flex items-center justify-center rounded text-white/85 hover:text-white hover:bg-white/15"
           aria-label="Dismiss"
         >
-          <X className="h-3 w-3" />
+          <X className="h-3.5 w-3.5" />
         </button>
       </div>
     </div>

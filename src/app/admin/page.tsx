@@ -131,9 +131,8 @@ export default async function AdminPage() {
           <p className="eyebrow !mb-0">Admin · GOED</p>
           <h1 className="h-display text-3xl">Audit log + claim queue</h1>
           <p className="serif-italic text-foreground-muted">
-            A read-only window for GOED staff. In production this page would
-            be gated by a GOED-domain SSO. Open here for the hackathon demo so
-            judges can see the audit trail.
+            A read-only window for GOED staff. In production this would be
+            gated by GOED-domain SSO.
           </p>
         </div>
 

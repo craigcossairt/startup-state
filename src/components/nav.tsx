@@ -10,26 +10,45 @@ export function Nav({ children }: { children?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-30 backdrop-blur-md bg-background/85 border-b border-border">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group min-w-0 shrink-0">
-          <Image
-            src="/brand/startup-state-mark.svg"
-            alt="Startup State"
-            width={28}
-            height={28}
-            priority
-            className="h-7 w-7 shrink-0"
-          />
-          <span className="hidden sm:inline font-display font-extrabold tracking-tight text-foreground group-hover:text-primary transition-colors">
-            Startup State
-          </span>
-          <Image
-            src="/brand/goeo-only-black.webp"
-            alt="Governor's Office of Economic Opportunity"
-            width={140}
-            height={36}
-            className="hidden md:inline-block h-7 w-auto pl-3 ml-1 border-l border-border opacity-80"
-          />
-        </Link>
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
+          <Link
+            href="/"
+            aria-label="Startup State home"
+            className="flex items-center gap-2 group shrink-0 hover:opacity-80 transition-opacity"
+          >
+            <Image
+              src="/brand/ss-horiz-color.png"
+              alt="Startup State"
+              width={140}
+              height={36}
+              priority
+              className="hidden sm:block h-7 w-auto"
+            />
+            <Image
+              src="/brand/startup-state-mark.svg"
+              alt="Startup State"
+              width={28}
+              height={28}
+              priority
+              className="sm:hidden h-7 w-7"
+            />
+          </Link>
+          <a
+            href="https://business.utah.gov/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Governor's Office of Economic Opportunity"
+            className="hidden md:inline-flex items-center pl-3 border-l border-border hover:opacity-80 transition-opacity"
+          >
+            <Image
+              src="/brand/goeo-only-color.png"
+              alt="Governor's Office of Economic Opportunity"
+              width={170}
+              height={36}
+              className="h-7 w-auto"
+            />
+          </a>
+        </div>
 
         <nav className="flex items-center gap-0.5 sm:gap-1">
           <NavLink href="/navigator" active={pathname.startsWith("/navigator")}>

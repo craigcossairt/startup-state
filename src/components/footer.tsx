@@ -30,22 +30,14 @@ const YoutubeIcon = (p: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+const NEWSLETTER_URL =
+  "https://cdn.forms-content.sg-form.com/06b418c5-1057-11ee-9a80-ca5180dad175";
+
 export function Footer() {
   return (
-    <footer className="relative isolate overflow-hidden bg-midnight text-white border-t border-white/10">
-      {/* Small Icon brand pattern as a subtle background */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.05]"
-        style={{
-          backgroundImage: "url(/brand/small-icon-pattern.svg)",
-          backgroundSize: "180px 180px",
-          backgroundRepeat: "repeat",
-        }}
-      />
-
+    <footer className="bg-midnight text-white border-t border-white/10">
       {/* "Let's connect" thin band */}
-      <div className="relative border-b border-white/10">
+      <div className="border-b border-white/10">
         <div className="mx-auto max-w-[1200px] px-6 py-3 flex items-center gap-5">
           <span className="eyebrow !text-white/60 !mb-0">Let&apos;s connect</span>
           <div className="flex items-center gap-2.5 text-white/70">
@@ -74,29 +66,34 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Main band */}
-      <div className="relative mx-auto max-w-[1200px] px-6 py-12 grid grid-cols-1 md:grid-cols-[auto_1fr_1fr] gap-10">
-        {/* Logos */}
-        <div className="space-y-4">
-          <Link href="/" className="inline-flex items-center gap-2.5">
+      {/* Main band — 3-column grid that re-centers cleanly */}
+      <div className="mx-auto max-w-[1200px] px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
+        {/* Logos column */}
+        <div className="space-y-5">
+          <Link href="/" aria-label="Startup State home" className="inline-block">
             <Image
-              src="/brand/startup-state-mark-white.svg"
+              src="/brand/ss-horiz-white.png"
               alt="Startup State"
-              width={36}
-              height={36}
-              className="h-9 w-9"
+              width={210}
+              height={56}
+              className="h-10 w-auto"
             />
-            <span className="font-display font-extrabold tracking-tight text-2xl">
-              Startup State
-            </span>
           </Link>
-          <Image
-            src="/brand/goeo-only-black.webp"
-            alt="Governor's Office of Economic Opportunity"
-            width={220}
-            height={56}
-            className="h-9 w-auto invert opacity-95"
-          />
+          <a
+            href="https://business.utah.gov/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Governor's Office of Economic Opportunity"
+            className="inline-block hover:opacity-90 transition-opacity"
+          >
+            <Image
+              src="/brand/goeo-only-white.png"
+              alt="Governor's Office of Economic Opportunity"
+              width={250}
+              height={56}
+              className="h-10 w-auto"
+            />
+          </a>
         </div>
 
         {/* Address & email */}
@@ -120,28 +117,26 @@ export function Footer() {
           </a>
         </div>
 
-        {/* Newsletter + social column (replacing Journey per user) */}
-        <div className="space-y-4">
-          <div>
-            <p className="eyebrow !text-bright-green !mb-2">Email Newsletter</p>
-            <p className="text-sm text-white/80 leading-relaxed mb-3">
-              Sign up for our monthly email newsletter to learn more about
-              GOEO programs and ecosystem activity.
-            </p>
-            <a
-              href="https://business.utah.gov/news/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 h-10 rounded-full border-2 border-bright-green text-bright-green px-5 text-sm font-semibold hover:bg-bright-green hover:text-midnight transition-colors"
-            >
-              Subscribe to Newsletter
-            </a>
-          </div>
+        {/* Newsletter */}
+        <div>
+          <p className="eyebrow !text-bright-green !mb-2">Email Newsletter</p>
+          <p className="text-sm text-white/80 leading-relaxed mb-4">
+            Sign up for our monthly newsletter to learn more about GOEO programs
+            and ecosystem activity.
+          </p>
+          <a
+            href={NEWSLETTER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 h-10 rounded-full border-2 border-bright-green text-bright-green px-5 text-sm font-semibold hover:bg-bright-green hover:text-midnight transition-colors"
+          >
+            Subscribe to Newsletter
+          </a>
         </div>
       </div>
 
       {/* Bottom band */}
-      <div className="relative border-t border-white/10">
+      <div className="border-t border-white/10">
         <div className="mx-auto max-w-[1200px] px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6 text-[11px] text-white/50">
           <div className="flex items-center gap-3">
             <span className="font-display font-extrabold text-white/85 tracking-tight text-lg">

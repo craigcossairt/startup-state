@@ -4,8 +4,8 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Nav } from "@/components/nav";
-import { MapFilters, EMPTY_FILTERS, type MapFilterState } from "./map-filters";
-import { StartupSheet } from "./startup-sheet";
+import { MapFilterPanel, EMPTY_FILTERS, type MapFilterState } from "./map-filter-panel";
+import { StartupDetailPanel } from "./startup-detail-panel";
 import {
   ALL_REGIONS,
   ALL_REVENUES,
@@ -83,28 +83,71 @@ export function MapClient({ startups, photosByStartup, jobsByStartup }: Props) {
 
   const isEmbed = searchParams.get("embed") === "1";
 
+  // Mobile sheet state — only relevant below sm
+  const [mobilePanelOpen, setMobilePanelOpen] = React.useState(false);
+
+  // When a startup gets selected, auto-open the panel on mobile
+  React.useEffect(() => {
+    if (selected) setMobilePanelOpen(true);
+  }, [selected]);
+
   return (
     <>
       {!isEmbed && <Nav />}
-      <MapFilters
-        state={filters}
-        onChange={setFilters}
-        total={startups.length}
-        shown={filtered.length}
-        startups={startups}
-        onSelectStartup={select}
-      />
       <div
-        className="relative w-full"
-        style={{ height: isEmbed ? "calc(100vh - 3.5rem)" : "calc(100vh - 7rem)" }}
+        className="grid grid-cols-1 sm:grid-cols-[22rem_1fr] lg:grid-cols-[26rem_1fr]"
+        style={{ height: isEmbed ? "100vh" : "calc(100vh - 3.5rem)" }}
       >
-        <UtahMap startups={filtered} selectedId={selectedId} onSelect={select} />
-        <StartupSheet
-          startup={selected}
-          photos={selected ? photosByStartup[selected.id] ?? [] : []}
-          jobs={selected ? jobsByStartup[selected.id] ?? [] : []}
-          onClose={() => select(null)}
-        />
+        {/* LEFT panel — persistent on sm+, collapsible sheet on mobile */}
+        <aside
+          className={
+            "relative bg-background border-r border-border flex flex-col overflow-hidden " +
+            "fixed inset-x-0 bottom-0 top-14 z-30 sm:static sm:top-auto sm:inset-x-auto sm:z-auto " +
+            (mobilePanelOpen ? "" : "hidden sm:flex")
+          }
+        >
+          {selected ? (
+            <StartupDetailPanel
+              startup={selected}
+              photos={photosByStartup[selected.id] ?? []}
+              jobs={jobsByStartup[selected.id] ?? []}
+              onBack={() => {
+                select(null);
+                setMobilePanelOpen(false);
+              }}
+            />
+          ) : (
+            <MapFilterPanel
+              state={filters}
+              onChange={setFilters}
+              total={startups.length}
+              shown={filtered.length}
+              startups={startups}
+              filtered={filtered}
+              onSelectStartup={(id) => {
+                select(id);
+                setMobilePanelOpen(true);
+              }}
+            />
+          )}
+        </aside>
+
+        {/* MAP fills remaining width */}
+        <div className="relative h-full">
+          <UtahMap startups={filtered} selectedId={selectedId} onSelect={select} />
+
+          {/* Mobile FAB to open the panel */}
+          {!mobilePanelOpen && (
+            <button
+              onClick={() => setMobilePanelOpen(true)}
+              className="sm:hidden fixed left-4 bottom-4 z-30 inline-flex items-center gap-1.5 h-10 rounded-full bg-midnight text-white px-4 text-xs font-semibold shadow-lg"
+            >
+              {selected ? `${selected.name}` : `${filtered.length} startups`}
+              {" · "}
+              {selected ? "Details" : "Filters"}
+            </button>
+          )}
+        </div>
       </div>
     </>
   );
@@ -131,7 +174,6 @@ function paramsToFilters(sp: URLSearchParams): MapFilterState {
 
 function filtersToParams(f: MapFilterState, prev: URLSearchParams): URLSearchParams {
   const sp = new URLSearchParams();
-  // preserve `startup` selection
   const startup = prev.get("startup");
   if (startup) sp.set("startup", startup);
   for (const v of f.sectors) sp.append("sector", v);

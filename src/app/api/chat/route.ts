@@ -8,6 +8,49 @@ import {
 } from "ai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+type JourneyStepRow = {
+  step_id: string;
+  stage: string;
+  step_index: number;
+  title: string;
+  body_md: string;
+  links: { url: string; label: string; role?: string }[];
+  key_claims: string[];
+};
+
+/** Module-level cache of crawled Journey step content. The 19 rows
+ *  are <50KB total and rarely change — fetch once per warm function
+ *  instance, reuse for every chat request. */
+let journeyCache: { value: JourneyStepRow[] | null; ts: number } = {
+  value: null,
+  ts: 0,
+};
+
+async function getJourneyContent(): Promise<JourneyStepRow[]> {
+  const now = Date.now();
+  if (journeyCache.value && now - journeyCache.ts < 5 * 60 * 1000) {
+    return journeyCache.value;
+  }
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("journey_step_canonical")
+      .select("step_id, stage, step_index, title, body_md, links, key_claims")
+      .order("stage")
+      .order("step_index");
+    if (error) {
+      console.error("getJourneyContent:", error);
+      return [];
+    }
+    journeyCache = { value: (data ?? []) as JourneyStepRow[], ts: now };
+    return journeyCache.value!;
+  } catch (e) {
+    console.error("getJourneyContent crashed:", e);
+    return [];
+  }
+}
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -50,7 +93,7 @@ const BodySchema = z.object({
   /** Step keys (`<stage>/<step_id>`) the visitor has marked as done in
    *  localStorage. Steps NOT in this list are fair game for recommendation. */
   completedStepIds: z.array(z.string()).max(50).optional().default([]),
-  resources: z.array(ResourceSnippetSchema).max(80).optional().default([]),
+  resources: z.array(ResourceSnippetSchema).max(250).optional().default([]),
   startups: z.array(StartupSnippetSchema).max(300).optional().default([]),
 });
 
@@ -117,7 +160,8 @@ const SYSTEM_PROMPT = (
   resources: z.infer<typeof ResourceSnippetSchema>[],
   startupCount: number,
   currentPath: string,
-  completedStepIds: string[]
+  completedStepIds: string[],
+  journey: JourneyStepRow[]
 ) => `You are the Startup State Navigator — an assistant for Utah founders + investors + job seekers, deployed by the Utah Governor's Office of Economic Opportunity (GOED).
 
 You can help across the entire site:
@@ -128,7 +172,9 @@ You can help across the entire site:
 # Tools (call them when the user asks for any of these)
 - \`goToPlaybookStep\` — navigate the user to a specific Playbook step ("show me the registration step", "where do I start?")
 - \`setPlaybookPersona\` — fill the persona bar from the conversation ("I'm a veteran founder in manufacturing")
-- \`suggestNextStep\` — recommend which Playbook step the user should tackle next given their persona
+- \`suggestNextStep\` — recommend which Playbook step the user should tackle next given their persona + current path + completed steps
+- \`lookupResource\` — fetch the full record for a specific GOEO program by name. Use ANY time the user mentions a program by name and you don't already have enough detail to answer.
+- \`lookupStep\` — fetch the full canonical body + curated links for a specific Playbook step by name. Use when the user asks "what's covered in [step]" or wants depth beyond the summary.
 - \`applyMapFilters\` — apply sector / stage / region / hiring filters to the live map ("show me biotech companies", "filter to Series A in SLC")
 - \`findStartups\` — search the in-memory list of ${startupCount} Utah startups by criteria ("how many Wasatch Front fintechs?")
 
@@ -153,12 +199,25 @@ When picking a step to recommend with \`goToPlaybookStep\` / \`suggestNextStep\`
 # Steps the user has marked as done
 ${completedStepIds.length === 0 ? "(none yet)" : completedStepIds.map((s) => `- ${s}`).join("\n")}
 
-# Resources currently surfaced
+# GOEO's full resource catalog (${resources.length} programs)
+
+This is the complete, authoritative list of Utah-state-supported programs you can recommend. Sorted by how well each matches the user's persona — top of the list is most relevant. Cite by exact title in **bold** the first mention. Never invent programs not on this list.
 
 ${resources
   .map(
     (r, i) =>
-      `${i + 1}. **${r.title}** — ${r.description?.slice(0, 200) ?? "No description."}\n   Topics: ${(r.topics ?? []).join(", ") || "—"} · Communities: ${(r.communities ?? []).join(", ") || "Any"}`
+      `${i + 1}. **${r.title}** — ${r.description?.slice(0, 240) ?? "No description."}\n   Topics: ${(r.topics ?? []).join(", ") || "—"} · Communities: ${(r.communities ?? []).join(", ") || "Any"}`
+  )
+  .join("\n\n")}
+
+# Playbook canonical content (${journey.length} step pages)
+
+The user can navigate to any of these step pages via \`goToPlaybookStep\`. Each entry below is GOEO's authored guidance for that step plus its key claims and curated outbound links. Cite step titles in **bold** when referencing them.
+
+${journey
+  .map(
+    (s) =>
+      `### ${s.title}  \`(stage: ${s.stage}, step: ${s.step_id}, index: ${s.step_index})\`\n${s.body_md.slice(0, 800).replace(/\s+/g, " ").trim()}\nKey claims: ${s.key_claims.slice(0, 4).join(" | ")}`
   )
   .join("\n\n")}
 
@@ -198,13 +257,14 @@ export async function POST(req: Request) {
   const { messages, persona, resources, startups, currentPath, completedStepIds } = parsed.data;
 
   const modelMessages = await convertToModelMessages(messages as UIMessage[]);
+  const journey = await getJourneyContent();
 
   const result = streamText({
     model: anthropic("claude-haiku-4-5-20251001"),
-    system: SYSTEM_PROMPT(persona, resources, startups.length, currentPath, completedStepIds),
+    system: SYSTEM_PROMPT(persona, resources, startups.length, currentPath, completedStepIds, journey),
     messages: modelMessages,
     temperature: 0.3,
-    stopWhen: stepCountIs(4),
+    stopWhen: stepCountIs(6),
     tools: {
       goToPlaybookStep: tool({
         description:
@@ -337,6 +397,60 @@ export async function POST(req: Request) {
           // Tool execute returns the canonical command — the client picks
           // it up via the message stream and pushes URL updates.
           return { applied: args };
+        },
+      }),
+
+      lookupResource: tool({
+        description:
+          "Look up a Utah resource program by name (case-insensitive substring match) and return its full description, topics, communities, and link. Use whenever the user asks about a specific program by name and the catalog above didn't already give enough detail.",
+        inputSchema: z.object({
+          name: z.string().describe("Name fragment to match — e.g. 'Bridgerland', 'Lassonde', '1 Million Cups'"),
+        }),
+        execute: async (args) => {
+          const q = args.name.trim().toLowerCase();
+          if (!q) return { matches: [] };
+          const hits = resources
+            .map((r, i) => ({ idx: i, r }))
+            .filter(({ r }) => r.title.toLowerCase().includes(q))
+            .slice(0, 5);
+          return {
+            matches: hits.map(({ r }) => ({
+              title: r.title,
+              description: r.description,
+              topics: r.topics,
+              communities: r.communities,
+              link: r.link,
+            })),
+          };
+        },
+      }),
+
+      lookupStep: tool({
+        description:
+          "Look up a Playbook step by name (case-insensitive substring match against step title) and return its full canonical body, key claims, and curated outbound links. Use when the user asks about what a specific step covers or wants more depth than the catalog provides.",
+        inputSchema: z.object({
+          name: z.string().describe("Step title fragment — e.g. 'registration', 'business validation', 'find office'"),
+        }),
+        execute: async (args) => {
+          const q = args.name.trim().toLowerCase();
+          if (!q) return { matches: [] };
+          // Re-fetch the cached journey content (populated above before
+          // the model began streaming, so this should be a hot read)
+          const j = await getJourneyContent();
+          const hits = j
+            .filter((s) => s.title.toLowerCase().includes(q) || s.step_id.includes(q))
+            .slice(0, 3);
+          return {
+            matches: hits.map((s) => ({
+              title: s.title,
+              stage: s.stage,
+              step_id: s.step_id,
+              body: s.body_md,
+              key_claims: s.key_claims,
+              links: s.links,
+              href: `/playbook/${s.stage}/${s.step_id}`,
+            })),
+          };
         },
       }),
 

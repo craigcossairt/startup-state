@@ -51,15 +51,34 @@ export function StepMatchedPrograms({ stepId }: { stepId: string }) {
 
   const stepTopics = React.useMemo(() => topicsForStep(stepId), [stepId]);
 
+  // Re-score for THIS step: step-topic focus dominates, persona match
+  // is the tiebreaker, "topic noise" (programs tagged with many topics
+  // are usually general purpose and less focused on any one step) is
+  // a small penalty.
+  //
+  // Round 12 fix: previously this just took the top of matchResources()
+  // filtered to step-topic overlap. That returned UVU Entrepreneur
+  // Institute on the Obtain-Funding step because UVU has Funding among
+  // 4 topics. New scoring promotes step-focused programs first.
   const matches: ScoredResource[] = React.useMemo(() => {
     if (!resources) return [];
-    const scored = matchResources(persona, resources);
-    // Keep only resources whose topics overlap with this step's
-    const filtered = scored.filter((s) =>
-      s.resource.topics.some((t) => stepTopics.includes(t))
+    const personaScored = matchResources(persona, resources);
+    const candidates = personaScored.filter((s) =>
+      (s.resource.topics ?? []).some((t) => stepTopics.includes(t))
     );
-    // If filter empties (rare), fall back to top-N from the unfiltered pool
-    return (filtered.length > 0 ? filtered : scored).slice(0, MAX_PROGRAMS);
+    const fallback = candidates.length > 0 ? candidates : personaScored;
+    const stepRescored = fallback.map((s) => {
+      const topicCount = (s.resource.topics ?? []).length;
+      const stepHits = (s.resource.topics ?? []).filter((t) =>
+        stepTopics.includes(t)
+      ).length;
+      const focus = stepHits / Math.max(1, topicCount); // 0..1
+      const noisePenalty = Math.max(0, topicCount - 3) * 0.4;
+      const stepScore = stepHits * 5 + focus * 4 + s.score * 0.5 - noisePenalty;
+      return { ...s, score: stepScore };
+    });
+    stepRescored.sort((a, b) => b.score - a.score);
+    return stepRescored.slice(0, MAX_PROGRAMS);
   }, [resources, persona, stepTopics]);
 
   if (resources === null) {

@@ -11,6 +11,7 @@ import { Nav } from "@/components/nav";
 import { PersonaBar } from "@/components/playbook/persona-bar";
 import { ResumeBanner } from "@/components/playbook/resume-banner";
 import { StageCardLink } from "@/components/playbook/stage-card-link";
+import { PersonalizedRoadmap } from "@/components/playbook/personalized-roadmap";
 import { fetchAllCanonicalSteps } from "@/lib/playbook";
 import { STAGE_CARDS } from "@/lib/playbook";
 
@@ -103,6 +104,12 @@ export default async function PlaybookLandingPage() {
             </p>
           </div>
         </section>
+
+        {/* PERSONALIZED ROADMAP — only renders when persona is set;
+            generates on first visit, hits cache thereafter. */}
+        <Suspense fallback={null}>
+          <PersonalizedRoadmap />
+        </Suspense>
       </main>
     </>
   );

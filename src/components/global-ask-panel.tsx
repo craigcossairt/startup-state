@@ -101,22 +101,25 @@ export function GlobalAskPanel() {
     const update = () => {
       const rect = footer.getBoundingClientRect();
       const vh = window.innerHeight;
-      // Three regimes:
-      // 1. Footer below viewport       -> FAB at default fixed bottom
-      // 2. Footer fully in viewport    -> short page; FAB at default,
-      //    not docked. (Round 11 bug: prev impl tried to dock and put
-      //    the FAB at the TOP of the viewport on the /startups page
-      //    where the page is short and the footer is fully visible.)
-      // 3. Footer partly in viewport   -> dock above its top edge
+      // Detect "page is taller than viewport" so we can distinguish:
+      //  (A) short page, footer always visible -> FAB at default corner
+      //  (B) long page, scrolled to bottom, footer fills viewport ->
+      //      FAB still docked above footer-top (Round 12 bug: prev impl
+      //      jumped the FAB back to the bottom corner where it sat on
+      //      top of footer content the user was actively reading).
+      const pageIsTall =
+        document.documentElement.scrollHeight > vh + 100;
       if (rect.top >= vh) {
+        // Footer below viewport
         setDockBottom(null);
-      } else if (rect.bottom <= vh) {
-        // Whole footer fits in viewport (short page) — don't dock
+      } else if (rect.bottom <= vh && !pageIsTall) {
+        // Short page, footer fully visible — FAB at default corner
         setDockBottom(null);
       } else {
-        // Footer top has crossed into viewport, footer extends below
+        // Footer top in viewport (and either footer extends below, or
+        // page is tall and we've scrolled to bottom). Dock above its top.
         const desired = vh - rect.top + GAP;
-        const max = Math.floor(vh / 2); // never above middle of viewport
+        const max = Math.floor(vh / 2);
         setDockBottom(Math.max(GAP, Math.min(desired, max)));
       }
     };
@@ -153,16 +156,15 @@ export function GlobalAskPanel() {
     }
   }, [open, resources, startups]);
 
-  // Top resources to ground the assistant. Sort by persona match
-  // (NOT alphabetical) so community-tagged programs surface for
-  // questions like "are there programs for student founders?" — the
-  // 18 Student-tagged programs would otherwise miss the alphabetical
-  // top 25, leaving the chat blind to them.
+  // Resources to ground the assistant. Send ALL 213 (sorted by
+  // persona match so the most-relevant ones are at the top — Claude
+  // weighs prefix more heavily than suffix). Round 12: previously
+  // capped at 60, which made the chat blind to specific resources
+  // when the user asked by name (e.g. "tell me about the Hub at
+  // Bridgerland Tech College").
   const topResources = React.useMemo(() => {
     if (!resources) return [];
-    return matchResources(persona, resources)
-      .slice(0, 60)
-      .map((s) => s.resource);
+    return matchResources(persona, resources).map((s) => s.resource);
   }, [resources, persona]);
 
   const transport = React.useMemo(

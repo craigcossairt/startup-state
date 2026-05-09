@@ -265,9 +265,68 @@ export async function POST(req: Request) {
   const modelMessages = await convertToModelMessages(messages as UIMessage[]);
   const journey = await getJourneyContent();
 
+  // Defensive auto-lookup. The Navigator system prompt tells the model
+  // to call lookupResource whenever the user names a program — but Sonnet
+  // sometimes skips this when the name looks generic ("Church and State",
+  // "Make Utah", "Kiln"). Scan the user's last message for substrings
+  // that match any program title and inject hits into the system prompt
+  // so the model can't be wrong about whether the resource exists.
+  const lastUserText = (() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i] as {
+        role?: string;
+        // UIMessage shape (AI SDK v6)
+        parts?: { type?: string; text?: string }[];
+        // Older shape — direct content string
+        content?: string;
+      };
+      if (m?.role !== "user") continue;
+      if (typeof m.content === "string") return m.content;
+      const parts = m.parts ?? [];
+      return parts
+        .filter((p) => p.type === "text")
+        .map((p) => p.text ?? "")
+        .join(" ");
+    }
+    return "";
+  })().toLowerCase();
+  const mentionedResources = (() => {
+    if (!lastUserText) return [] as typeof resources;
+    const hits = new Map<string, (typeof resources)[number]>();
+    for (const r of resources) {
+      const title = r.title.toLowerCase();
+      // Full-title substring match (most reliable)
+      if (title.length >= 4 && lastUserText.includes(title)) {
+        hits.set(title, r);
+        continue;
+      }
+      // Distinctive-token match: skip if title's first word is too generic
+      const tokens = title.split(/\s+/);
+      const firstWord = tokens[0] ?? "";
+      const GENERIC = new Set([
+        "the", "a", "an", "of", "for", "and", "or", "in", "to", "on", "at",
+        "utah", "business", "center", "program", "office", "support",
+      ]);
+      if (firstWord.length >= 5 && !GENERIC.has(firstWord)) {
+        const wordRe = new RegExp(`\\b${firstWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
+        if (wordRe.test(lastUserText)) hits.set(title, r);
+      }
+    }
+    return [...hits.values()].slice(0, 5);
+  })();
+
   const result = streamText({
     model: anthropic("claude-sonnet-4-6"),
-    system: SYSTEM_PROMPT(persona, resources, startups.length, currentPath, completedStepIds, journey),
+    system:
+      SYSTEM_PROMPT(persona, resources, startups.length, currentPath, completedStepIds, journey) +
+      (mentionedResources.length > 0
+        ? `\n\n# AUTO-DETECTED PROGRAM MENTIONS (this turn)\n\nThe user's most recent message appears to mention these programs that ARE in the GOEO catalog. **You MUST treat these as confirmed-existing.** Do not say you don't know about them. Use the descriptions below to answer:\n\n${mentionedResources
+            .map(
+              (r) =>
+                `**${r.title}** — ${r.description ?? "(no description)"}\nTopics: ${(r.topics ?? []).join(", ") || "—"} · Communities: ${(r.communities ?? []).join(", ") || "Any"} · Link: ${r.link ?? "n/a"}`
+            )
+            .join("\n\n")}`
+        : ""),
     messages: modelMessages,
     temperature: 0,
     stopWhen: stepCountIs(8),

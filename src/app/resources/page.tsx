@@ -13,6 +13,7 @@
 import { Suspense } from "react";
 import { Nav } from "@/components/nav";
 import { PersonaBar } from "@/components/playbook/persona-bar";
+import { PersonaQuickPick } from "@/components/resources/persona-quick-pick";
 import { ResourceDirectory } from "@/components/resources/resource-directory";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Resource } from "@/lib/matching";
@@ -83,6 +84,11 @@ export default async function ResourcesPage() {
             </p>
           </div>
         </section>
+
+        {/* DEMO PERSONA QUICK-PICK */}
+        <Suspense fallback={null}>
+          <PersonaQuickPick />
+        </Suspense>
 
         {/* DIRECTORY */}
         <Suspense fallback={null}>

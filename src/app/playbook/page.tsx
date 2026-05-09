@@ -57,7 +57,11 @@ export default async function PlaybookLandingPage() {
               lifecycle stages and{" "}
               {`${totalSteps} concrete steps`}. Pick where you are;
               we&apos;ll personalize each step for your sector, region,
-              community, and goal.
+              community, and goal. Have a question along the way?{" "}
+              <span className="text-bright-green font-semibold">
+                Ask the Navigator
+              </span>{" "}
+              — your AI advisor lives in the bottom-right of every page.
             </p>
 
             <Suspense fallback={null}>

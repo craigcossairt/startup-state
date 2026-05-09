@@ -54,6 +54,9 @@ export function ResourceDirectory({ resources }: Props) {
   const persona = useGlobalPersona(sp);
   const hasPersona = sp.has("stage");
 
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+
   const [search, setSearch] = React.useState("");
   const [topicFilter, setTopicFilter] = React.useState<string | null>(null);
   const [communityFilter, setCommunityFilter] = React.useState<string | null>(null);
@@ -168,20 +171,31 @@ export function ResourceDirectory({ resources }: Props) {
           </p>
         ) : (
           <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            <AnimatePresence initial={false}>
-              {visible.map((s, idx) => (
-                <motion.li
-                  key={s.resource.id}
-                  layout
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0, transition: { delay: idx * 0.015 } }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: [0.2, 0.6, 0.2, 1] }}
-                >
+            {/* During hydration, render plain <li>s with stable order
+                to avoid motion-induced mismatch. After mount, swap to
+                animated AnimatePresence so persona changes can stagger. */}
+            {mounted ? (
+              <AnimatePresence initial={false}>
+                {visible.map((s, idx) => (
+                  <motion.li
+                    key={s.resource.id}
+                    layout
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0, transition: { delay: idx * 0.015 } }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: [0.2, 0.6, 0.2, 1] }}
+                  >
+                    <Card scored={s} hasPersona={hasPersona} />
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            ) : (
+              visible.map((s) => (
+                <li key={s.resource.id}>
                   <Card scored={s} hasPersona={hasPersona} />
-                </motion.li>
-              ))}
-            </AnimatePresence>
+                </li>
+              ))
+            )}
           </ul>
         )}
 

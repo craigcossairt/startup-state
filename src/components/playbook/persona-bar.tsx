@@ -230,12 +230,14 @@ export function PersonaBar() {
       revenue: (inferred.persona.revenue as Persona["revenue"]) ?? EMPTY_PERSONA.revenue,
     };
     commit(p);
-    // Open the FAB chat and send the user's original NL sentence as the
-    // first message. The assistant has the freshly-committed persona in
-    // its system prompt and will call suggestNextStep to recommend a
-    // step, rendering as a chip-button the user can click to navigate.
+    // Seed the chat with the user's NL self-description ONLY on the
+    // /playbook landing page — there it kicks off the recommend-a-step
+    // flow that's the whole point of the page. On other pages
+    // (/playbook/<step>, /resources, /startups) the user's intent is to
+    // FILTER the current page, not get teleported elsewhere; opening
+    // the chat with a step recommendation contradicts what they asked for.
     const seed = nlInput.trim();
-    if (seed) {
+    if (seed && pathname === "/playbook") {
       window.dispatchEvent(
         new CustomEvent("playbook-ask-with-seed", { detail: { text: seed } })
       );

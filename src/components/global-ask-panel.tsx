@@ -7,7 +7,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import * as Dialog from "@radix-ui/react-dialog";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Send, X, Loader2, ArrowRight } from "lucide-react";
+import { Send, Minus, Loader2, ArrowRight } from "lucide-react";
 import { useGlobalPersona, dispatchPersonaChanged } from "@/lib/use-global-persona";
 import { matchResources, type Resource as MatchableResource } from "@/lib/matching";
 import { Button } from "@/components/ui/button";
@@ -139,9 +139,16 @@ export function GlobalAskPanel() {
     };
   }, [pathname, hideOn]);
 
-  // Fetch resources + startups on first open (cached for the session)
+  // Pre-fetch resources + startups on mount (NOT on first open).
+  // Earlier behavior fetched on first-open, which meant the user's
+  // FIRST chat message arrived at the API before the resources had
+  // loaded, so the system prompt had an empty catalog and the
+  // auto-detect substring scan had nothing to match against — the
+  // Navigator would then claim Church and State / Make Utah / Kiln
+  // didn't exist on the very first turn after opening. Pre-fetch
+  // ensures the catalog is always populated before any send.
   React.useEffect(() => {
-    if (!open) return;
+    if (hideOn) return;
     if (!resources) {
       fetch("/api/resources")
         .then((r) => r.json())
@@ -154,7 +161,8 @@ export function GlobalAskPanel() {
         .then((j) => setStartups(j.startups ?? []))
         .catch(() => setStartups([]));
     }
-  }, [open, resources, startups]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hideOn]);
 
   // Resources to ground the assistant. Send ALL 213 (sorted by
   // persona match so the most-relevant ones are at the top — Claude
@@ -166,6 +174,34 @@ export function GlobalAskPanel() {
     if (!resources) return [];
     return matchResources(persona, resources).map((s) => s.resource);
   }, [resources, persona]);
+
+  // Mirror current state into refs so prepareSendMessagesRequest can
+  // always read the latest values at SEND time (not at transport-build
+  // time). Without this, the transport's closure captures stale state
+  // — specifically: the chat panel mounts BEFORE the /api/resources
+  // fetch resolves, useChat captures `transport` once, and sendMessage
+  // calls fire with topResources=[] until the user types again. That
+  // broke "Tell me about Church and State" on the very first turn.
+  const topResourcesRef = React.useRef(topResources);
+  const startupsRef = React.useRef(startups);
+  const personaRef = React.useRef(persona);
+  const pathnameRef = React.useRef(pathname);
+  const demoNameRef = React.useRef(demoName);
+  React.useEffect(() => {
+    topResourcesRef.current = topResources;
+  }, [topResources]);
+  React.useEffect(() => {
+    startupsRef.current = startups;
+  }, [startups]);
+  React.useEffect(() => {
+    personaRef.current = persona;
+  }, [persona]);
+  React.useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
+  React.useEffect(() => {
+    demoNameRef.current = demoName;
+  }, [demoName]);
 
   const transport = React.useMemo(
     () =>
@@ -192,20 +228,28 @@ export function GlobalAskPanel() {
               /* ignore */
             }
           }
+          // Read fresh state at send time (refs, not closure) so a
+          // late-arriving /api/resources fetch is reflected on the
+          // user's NEXT message — not the one after that.
+          const liveResources = topResourcesRef.current;
+          const liveStartups = startupsRef.current ?? [];
+          const livePersona = personaRef.current;
+          const liveDemoName = demoNameRef.current;
+          const livePathname = pathnameRef.current;
           return {
             body: {
               messages,
-              persona: { ...persona, demoName },
-              currentPath: pathname,
+              persona: { ...livePersona, demoName: liveDemoName },
+              currentPath: livePathname,
               completedStepIds,
-              resources: topResources.map((r) => ({
+              resources: liveResources.map((r) => ({
                 title: r.title,
                 description: r.description,
                 topics: r.topics,
                 communities: r.communities,
                 link: r.link,
               })),
-              startups: (startups ?? []).map((s) => ({
+              startups: liveStartups.map((s) => ({
                 id: s.id,
                 name: s.name,
                 sector: s.sector,
@@ -220,7 +264,8 @@ export function GlobalAskPanel() {
           };
         },
       }),
-    [persona, demoName, topResources, startups, pathname]
+    // Transport is built once; refs above carry live state.
+    []
   );
 
   const { messages, sendMessage, status, error } = useChat({ transport });
@@ -437,8 +482,11 @@ export function GlobalAskPanel() {
                 />
                 <h2 className="font-display font-extrabold text-sm">{heading}</h2>
               </div>
-              <Dialog.Close className="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-background-alt">
-                <X className="h-4 w-4" />
+              <Dialog.Close
+                aria-label="Minimize"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-background-alt"
+              >
+                <Minus className="h-4 w-4" />
               </Dialog.Close>
             </header>
 

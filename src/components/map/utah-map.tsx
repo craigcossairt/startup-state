@@ -23,30 +23,99 @@ type Props = {
 const UTAH_CENTER = { latitude: 39.6, longitude: -111.5, zoom: 6.4 };
 const WASATCH_CLOSEUP = { latitude: 40.55, longitude: -111.8, zoom: 9.2 };
 
+function domainOf(website: string | null): string | null {
+  if (!website) return null;
+  return (
+    website
+      .replace(/^https?:\/\//, "")
+      .replace(/^www\./, "")
+      .split("/")[0]
+      .trim()
+      .toLowerCase() || null
+  );
+}
+
+function logoIconId(s: Startup): string {
+  return `logo-${s.id}`;
+}
+
 export function UtahMap({ startups, selectedId, onSelect }: Props) {
   const mapRef = React.useRef<MapRef | null>(null);
+  const [iconsLoaded, setIconsLoaded] = React.useState(0);
+  const loadedIconsRef = React.useRef<Set<string>>(new Set());
+
+  /**
+   * Load each startup's favicon (Google Favicon API) into the Mapbox image
+   * registry. Once loaded, the symbol layer can reference it via
+   * `icon-image`. Done lazily to avoid blocking the initial paint.
+   */
+  React.useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+
+    let cancelled = false;
+    async function loadIcons() {
+      for (const s of startups) {
+        if (cancelled) return;
+        const id = logoIconId(s);
+        if (loadedIconsRef.current.has(id)) continue;
+        const domain = domainOf(s.website);
+        if (!domain) continue;
+
+        const url = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+        try {
+          const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const i = new Image();
+            i.crossOrigin = "anonymous";
+            i.onload = () => resolve(i);
+            i.onerror = reject;
+            i.src = url;
+          });
+          if (cancelled) return;
+          if (!map!.hasImage(id)) {
+            map!.addImage(id, img, { pixelRatio: 2 });
+          }
+          loadedIconsRef.current.add(id);
+          // Trigger re-render so the symbol layer can pick up the new icon
+          setIconsLoaded((n) => n + 1);
+        } catch {
+          // Ignore — circle fallback covers it
+        }
+      }
+    }
+    loadIcons();
+    return () => {
+      cancelled = true;
+    };
+  }, [startups]);
 
   // Convert startups into GeoJSON for the Mapbox cluster source
   const geojson = React.useMemo(
     () => ({
       type: "FeatureCollection" as const,
-      features: startups.map((s) => ({
-        type: "Feature" as const,
-        properties: {
-          id: s.id,
-          name: s.name,
-          sector: s.sector,
-          color: SECTOR_COLORS[s.sector],
-          isHiring: s.is_hiring,
-          isSelected: s.id === selectedId,
-        },
-        geometry: {
-          type: "Point" as const,
-          coordinates: [s.lng, s.lat],
-        },
-      })),
+      features: startups.map((s) => {
+        const domain = domainOf(s.website);
+        return {
+          type: "Feature" as const,
+          properties: {
+            id: s.id,
+            name: s.name,
+            sector: s.sector,
+            color: SECTOR_COLORS[s.sector],
+            isHiring: s.is_hiring,
+            isSelected: s.id === selectedId,
+            iconId: domain ? logoIconId(s) : "",
+          },
+          geometry: {
+            type: "Point" as const,
+            coordinates: [s.lng, s.lat],
+          },
+        };
+      }),
     }),
-    [startups, selectedId]
+    // iconsLoaded ensures GeoJSON re-feeds when more icons are available
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [startups, selectedId, iconsLoaded]
   );
 
   // When selectedId changes from outside (e.g., URL deep link), fly to it.
@@ -68,7 +137,7 @@ export function UtahMap({ startups, selectedId, onSelect }: Props) {
       if (!map) return;
 
       const features = map.queryRenderedFeatures(e.point, {
-        layers: ["clusters", "unclustered-point"],
+        layers: ["clusters", "unclustered-point", "logo-symbol", "fallback-point"],
       });
       if (!features.length) {
         onSelect(null);
@@ -108,7 +177,12 @@ export function UtahMap({ startups, selectedId, onSelect }: Props) {
       mapStyle="mapbox://styles/mapbox/dark-v11"
       initialViewState={UTAH_CENTER}
       style={{ width: "100%", height: "100%" }}
-      interactiveLayerIds={["clusters", "unclustered-point"]}
+      interactiveLayerIds={[
+        "clusters",
+        "unclustered-point",
+        "logo-symbol",
+        "fallback-point",
+      ]}
       onClick={handleClick}
       onLoad={() => {
         // Pleasant introductory zoom: start statewide, then settle on the
@@ -135,7 +209,9 @@ export function UtahMap({ startups, selectedId, onSelect }: Props) {
         <Layer {...clusterCircleLayer} />
         <Layer {...clusterCountLayer} />
         <Layer {...hiringHaloLayer} />
-        <Layer {...unclusteredPointLayer} />
+        <Layer {...sectorRingLayer} />
+        <Layer {...logoSymbolLayer} />
+        <Layer {...fallbackPointLayer} />
         <Layer {...selectedRingLayer} />
       </Source>
     </Map>
@@ -187,25 +263,79 @@ const clusterCountLayer: LayerProps = {
   },
 };
 
-const unclusteredPointLayer: LayerProps = {
+// Sector-colored RING (sits behind the logo symbol). Rendered for every
+// unclustered point regardless of whether the logo loaded.
+const sectorRingLayer: LayerProps = {
   id: "unclustered-point",
   type: "circle",
   source: "startups",
   filter: ["!", ["has", "point_count"]],
+  paint: {
+    // White interior so the favicon (which often has a white bg) blends in
+    "circle-color": "#FFFFFF",
+    "circle-radius": [
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      6, 3.5,
+      8, 6,
+      11, 9,
+      14, 13,
+    ],
+    "circle-stroke-width": [
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      6, 1.2,
+      11, 2.4,
+      14, 3,
+    ],
+    "circle-stroke-color": ["get", "color"],
+    "circle-opacity": 1,
+  },
+};
+
+// Logo symbol layer — references the per-startup iconId. If the icon
+// hasn't loaded yet, Mapbox silently renders nothing (the ring fills the gap).
+const logoSymbolLayer: LayerProps = {
+  id: "logo-symbol",
+  type: "symbol",
+  source: "startups",
+  filter: ["all", ["!", ["has", "point_count"]], ["!=", ["get", "iconId"], ""]],
+  layout: {
+    "icon-image": ["get", "iconId"],
+    "icon-size": [
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      6, 0.12,
+      8, 0.18,
+      11, 0.28,
+      14, 0.4,
+    ],
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+  },
+};
+
+// Fallback dot for startups with no website domain
+const fallbackPointLayer: LayerProps = {
+  id: "fallback-point",
+  type: "circle",
+  source: "startups",
+  filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "iconId"], ""]],
   paint: {
     "circle-color": ["get", "color"],
     "circle-radius": [
       "interpolate",
       ["linear"],
       ["zoom"],
-      6, 3,
-      8, 5,
-      11, 7,
-      14, 10,
+      6, 2,
+      8, 3.5,
+      11, 5,
+      14, 7,
     ],
-    "circle-stroke-width": 1.5,
-    "circle-stroke-color": "#FFFFFF",
-    "circle-opacity": 0.95,
+    "circle-opacity": 1,
   },
 };
 

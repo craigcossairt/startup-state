@@ -123,13 +123,42 @@ async function fetchAdmin() {
 export default async function AdminPage() {
   const { audits, claims, pending, saved, outreach, startupName, error } = await fetchAdmin();
 
+  const sections: { id: string; label: string; count: number }[] = [
+    { id: "outreach", label: "Outreach lists", count: outreach.length },
+    { id: "saved-searches", label: "Saved-search subscribers", count: saved.length },
+    { id: "pending", label: "Pending submissions", count: pending.length },
+    { id: "claims", label: "Claim queue", count: claims.length },
+    { id: "audit", label: "Audit log", count: audits.length },
+  ];
+
   return (
     <>
       <Nav />
-      <main className="mx-auto max-w-[1200px] px-6 py-10 space-y-8">
+      <main className="mx-auto max-w-[1280px] px-6 py-10 grid grid-cols-1 lg:grid-cols-[15rem_1fr] gap-8">
+        {/* SIDE NAV */}
+        <aside className="lg:sticky lg:top-20 self-start">
+          <div className="space-y-1">
+            <p className="eyebrow !mb-2 !text-[0.6rem]">Admin · GOED</p>
+            <h1 className="font-display font-extrabold text-2xl tracking-tight mb-4">
+              Operations
+            </h1>
+            <nav className="space-y-0.5">
+              {sections.map((s) => (
+                <a
+                  key={s.id}
+                  href={`#${s.id}`}
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-md text-sm text-foreground-muted hover:bg-background-alt hover:text-foreground transition-colors"
+                >
+                  <span>{s.label}</span>
+                  <span className="text-xs tabular-nums opacity-70">{s.count}</span>
+                </a>
+              ))}
+            </nav>
+          </div>
+        </aside>
+
+        <div className="space-y-8 min-w-0">
         <div className="space-y-2">
-          <p className="eyebrow !mb-0">Admin · GOED</p>
-          <h1 className="h-display text-3xl">Audit log + claim queue</h1>
           <p className="serif-italic text-foreground-muted">
             A read-only window for GOED staff. In production this would be
             gated by GOED-domain SSO.
@@ -149,7 +178,7 @@ export default async function AdminPage() {
         )}
 
         {/* OUTREACH LISTS */}
-        <section className="rounded-2xl border border-border bg-background p-6 space-y-4">
+        <section id="outreach" className="scroll-mt-20 rounded-2xl border border-border bg-background p-6 space-y-4">
           <header className="flex items-center gap-2">
             <Megaphone className="h-4 w-4 text-primary" />
             <h2 className="font-display font-extrabold text-lg">
@@ -194,7 +223,7 @@ export default async function AdminPage() {
         </section>
 
         {/* SAVED SEARCHES */}
-        <section className="rounded-2xl border border-border bg-background p-6 space-y-4">
+        <section id="saved-searches" className="scroll-mt-20 rounded-2xl border border-border bg-background p-6 space-y-4">
           <header className="flex items-center gap-2">
             <Bell className="h-4 w-4 text-primary" />
             <h2 className="font-display font-extrabold text-lg">
@@ -251,7 +280,7 @@ export default async function AdminPage() {
         </section>
 
         {/* PENDING SUBMISSIONS */}
-        <section className="rounded-2xl border border-border bg-background p-6 space-y-4">
+        <section id="pending" className="scroll-mt-20 rounded-2xl border border-border bg-background p-6 space-y-4">
           <header className="flex items-center gap-2">
             <Inbox className="h-4 w-4 text-primary" />
             <h2 className="font-display font-extrabold text-lg">
@@ -265,7 +294,7 @@ export default async function AdminPage() {
         </section>
 
         {/* CLAIM QUEUE */}
-        <section className="rounded-2xl border border-border bg-background p-6 space-y-4">
+        <section id="claims" className="scroll-mt-20 rounded-2xl border border-border bg-background p-6 space-y-4">
           <header className="flex items-center gap-2">
             <FileSearch className="h-4 w-4 text-primary" />
             <h2 className="font-display font-extrabold text-lg">Claim queue</h2>
@@ -321,7 +350,7 @@ export default async function AdminPage() {
         </section>
 
         {/* AUDIT LOG */}
-        <section className="rounded-2xl border border-border bg-background p-6 space-y-4">
+        <section id="audit" className="scroll-mt-20 rounded-2xl border border-border bg-background p-6 space-y-4">
           <header className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary" />
             <h2 className="font-display font-extrabold text-lg">
@@ -344,6 +373,7 @@ export default async function AdminPage() {
             startupName={Object.fromEntries(startupName)}
           />
         </section>
+        </div>
       </main>
     </>
   );

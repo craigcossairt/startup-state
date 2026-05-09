@@ -59,11 +59,9 @@ export function UtahMap({ startups, selectedId, onSelect }: Props) {
 
     let cancelled = false;
     async function loadIcons() {
-      // Use Mapbox's loadImage which goes through its own CORS-aware fetch
       const loadImg = (url: string) =>
-        new Promise<ImageBitmap | HTMLImageElement | null>((resolve) => {
+        new Promise<HTMLImageElement | null>((resolve) => {
           const img = new Image();
-          img.crossOrigin = "anonymous";
           img.onload = () => resolve(img);
           img.onerror = () => resolve(null);
           img.src = url;
@@ -76,12 +74,13 @@ export function UtahMap({ startups, selectedId, onSelect }: Props) {
         const domain = domainOf(s.website);
         if (!domain) continue;
 
-        const url = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+        // Use our same-origin proxy so Mapbox can register the image
+        const url = `/api/favicon?domain=${encodeURIComponent(domain)}`;
         const img = await loadImg(url);
         if (!img || cancelled) continue;
         try {
           if (!map!.hasImage(id)) {
-            map!.addImage(id, img as HTMLImageElement, { pixelRatio: 2 });
+            map!.addImage(id, img, { pixelRatio: 2 });
           }
           loadedIconsRef.current.add(id);
           forceRepaint();

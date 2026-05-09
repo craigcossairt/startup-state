@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CompanyLogo } from "@/components/company-logo";
 import {
   SECTOR_COLORS,
   SECTOR_LABEL,
@@ -50,18 +51,23 @@ function Body({ startup, onClose }: { startup: Startup; onClose: () => void }) {
       ? startup.website
       : `https://${startup.website}`
     : null;
-
   const domain = startup.website
-    ? startup.website.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0]
+    ? startup.website
+        .replace(/^https?:\/\//, "")
+        .replace(/^www\./, "")
+        .split("/")[0]
     : null;
+
+  // Tighter address: drop ", UT" and trailing zip noise if needed
+  const address = startup.full_address ?? null;
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      {/* Header band with sector color */}
+      {/* HEADER BAND with sector-tinted gradient */}
       <div
-        className="relative px-6 pt-5 pb-4"
+        className="relative px-6 pt-5 pb-5 border-b border-border"
         style={{
-          background: `linear-gradient(135deg, ${SECTOR_COLORS[startup.sector]}25 0%, transparent 60%)`,
+          background: `linear-gradient(135deg, ${SECTOR_COLORS[startup.sector]}1a 0%, transparent 70%)`,
         }}
       >
         <Dialog.Close
@@ -72,23 +78,13 @@ function Body({ startup, onClose }: { startup: Startup; onClose: () => void }) {
         </Dialog.Close>
 
         <div className="flex items-center gap-3 mb-3">
-          {domain ? (
-            <img
-              src={`https://logo.clearbit.com/${domain}`}
-              alt=""
-              width={48}
-              height={48}
-              className="h-12 w-12 rounded-lg border border-border bg-background object-contain"
-              onError={(e) => (e.currentTarget.style.display = "none")}
-            />
-          ) : (
-            <div
-              className="h-12 w-12 rounded-lg grid place-items-center text-white font-display font-extrabold"
-              style={{ background: SECTOR_COLORS[startup.sector] }}
-            >
-              {startup.name.slice(0, 2).toUpperCase()}
-            </div>
-          )}
+          <CompanyLogo
+            website={startup.website}
+            name={startup.name}
+            color={SECTOR_COLORS[startup.sector]}
+            className="h-14 w-14"
+            square
+          />
           <div className="min-w-0">
             <h2 className="font-display font-extrabold text-xl leading-tight truncate">
               {startup.name}
@@ -105,7 +101,7 @@ function Body({ startup, onClose }: { startup: Startup; onClose: () => void }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Badge
             variant="default"
             className="rounded-full"
@@ -141,51 +137,66 @@ function Body({ startup, onClose }: { startup: Startup; onClose: () => void }) {
         </div>
       </div>
 
-      {/* Body */}
-      <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-        {startup.description ? (
+      {/* BODY */}
+      <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+        {startup.description && (
           <p className="text-sm leading-relaxed text-foreground">
             {startup.description}
           </p>
-        ) : (
-          <p className="text-sm italic text-foreground-muted">
-            No description on file. The owner can add one by claiming this listing.
-          </p>
         )}
 
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-          <Stat label="Employees" value={startup.employees_bucket} icon={<Users className="h-3 w-3" />} />
-          <Stat label="Revenue" value={startup.revenue_bucket} />
-          <Stat
-            label="Founded"
-            value={startup.founding_year ? String(startup.founding_year) : "—"}
-          />
-          <Stat label="Region" value={startup.region ?? "—"} />
-        </dl>
+        {address && (
+          <Section label="Address">
+            <p className="text-sm leading-snug">{address}</p>
+          </Section>
+        )}
 
-        <div className="space-y-2">
-          {websiteUrl && (
-            <Button asChild variant="outline" className="w-full justify-start">
-              <a href={websiteUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-3.5 w-3.5" />
-                {domain}
-              </a>
-            </Button>
-          )}
-          {startup.linkedin_url && (
-            <Button asChild variant="outline" className="w-full justify-start">
-              <a href={startup.linkedin_url} target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden>
-                  <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.27 2.36 4.27 5.43v6.31zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z" />
-                </svg>
-                LinkedIn
-              </a>
-            </Button>
-          )}
-        </div>
+        <Section label="At a glance">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+            <Stat
+              label="Employees"
+              value={startup.employees_bucket}
+              icon={<Users className="h-3 w-3" />}
+            />
+            <Stat label="Revenue" value={startup.revenue_bucket} />
+            <Stat
+              label="Founded"
+              value={startup.founding_year ? String(startup.founding_year) : "—"}
+            />
+            <Stat label="Region" value={startup.region ?? "—"} />
+          </dl>
+        </Section>
 
-        <div className="border-t border-border pt-4">
-          <p className="eyebrow !text-[0.6rem] !mb-2">Own this company?</p>
+        <Section label="Links">
+          <div className="space-y-2">
+            {websiteUrl ? (
+              <Button asChild variant="outline" className="w-full justify-start">
+                <a href={websiteUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  {domain}
+                </a>
+              </Button>
+            ) : (
+              <p className="text-xs italic text-foreground-muted">No website on file.</p>
+            )}
+            {startup.linkedin_url && (
+              <Button asChild variant="outline" className="w-full justify-start">
+                <a href={startup.linkedin_url} target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden>
+                    <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.27 2.36 4.27 5.43v6.31zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z" />
+                  </svg>
+                  LinkedIn
+                </a>
+              </Button>
+            )}
+          </div>
+        </Section>
+
+        <div className="rounded-xl border border-primary/20 bg-accent-soft/20 p-4">
+          <p className="eyebrow !text-[0.6rem] !mb-1">Own this company?</p>
+          <h3 className="font-display font-bold text-sm mb-2">
+            Claim {startup.name} in 60 seconds
+          </h3>
           <Button asChild variant="primary" className="w-full">
             <Link href={`/claim/${startup.id}`}>
               <Pencil className="h-3.5 w-3.5" />
@@ -195,11 +206,26 @@ function Body({ startup, onClose }: { startup: Startup; onClose: () => void }) {
           <p className="text-[10px] text-foreground-muted mt-2 leading-snug">
             Verification by magic link to an email at{" "}
             <span className="font-mono text-foreground">{domain ?? "your-company.com"}</span>.
-            All edits are recorded in an audit log.
+            All edits are tracked in the audit log.
           </p>
         </div>
       </div>
     </div>
+  );
+}
+
+function Section({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="space-y-2.5">
+      <p className="eyebrow !mb-0 !text-[0.6rem]">{label}</p>
+      {children}
+    </section>
   );
 }
 
@@ -218,7 +244,7 @@ function Stat({
         {icon}
         {label}
       </dt>
-      <dd className="font-semibold text-foreground mt-0.5">{value}</dd>
+      <dd className="font-semibold text-foreground mt-0.5 text-sm">{value}</dd>
     </div>
   );
 }

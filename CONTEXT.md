@@ -78,3 +78,24 @@ Total ~15.5 working hours. Hard submission at 2026-05-09 14:00 MT.
 | 6. Buffer + drive | 12:30 → 14:00 | Bug fixes + drive |
 
 **Conductor authority:** subagents may be dispatched in parallel for genuinely independent work (e.g., resource matching algorithm + smart form component + persona seed data during Phase 2).
+
+## Phase 6 — Polish + Wow round (2026-05-08 evening)
+
+After core build completed at 18:50 MT — well ahead of schedule. Locked-in extension:
+
+1. **P1** Slide-over redesign (real logos + full address + tighter section dividers; pampam-quality)
+2. **P2** Real GOED + Startup State logos in nav + favicon (replace "SS" placeholder)
+3. **W1** Landing visual upgrade — topographic background pattern + cover-night-arches imagery + motion
+4. **W2** Founder Journey — 4 lifecycle stages (Thinking / Starting / Growing / Closing) matching startup.utah.gov's existing IA, with the WalletHub "#1 best state to start a business" credibility callout
+5. **B1** Photo gallery (Supabase Storage upload UI + slide-over display) — *bounty-required, formerly stretch*
+6. **B2** Job postings list (rows in edit form + list in slide-over) — *bounty-required*
+7. **P3** Self-add form (`/map/add` public, `pending` status) + approval queue at `/admin`
+8. **W3** Job seeker channel — `/talent` page; third audience pillar after founders + investors
+9. **P4** Responsive pass — Map filter overflow, Navigator stacking, mobile slide-over
+10. **W4** Map search bar — type-ahead "Lehi B2B" filtering, fly-to on enter
+11. **W6** Embed mode — `/map?embed=1` strips chrome for GOED to iframe on startup.utah.gov
+12. **P5** Audit log filter (search by company / actor)
+
+**Logo source policy:** primary = `logo.clearbit.com/<domain>`; fallback = Google Favicon API at sz=256; final fallback = initials avatar with sector color.
+
+**Topographic background:** Heropatterns' MIT-licensed "topography" SVG pattern, tinted in brand greens at low opacity.

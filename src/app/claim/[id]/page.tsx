@@ -5,6 +5,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Startup } from "@/lib/startup";
 import { Nav } from "@/components/nav";
 import { ClaimForm } from "@/components/claim/claim-form";
+import { CompanyLogo } from "@/components/company-logo";
+import { SECTOR_COLORS } from "@/lib/startup";
 
 export const dynamic = "force-dynamic";
 
@@ -46,13 +48,22 @@ export default async function ClaimPage({ params }: Props) {
           Back to {startup.name}
         </Link>
 
-        <div className="space-y-2">
-          <p className="eyebrow !mb-0">Claim listing</p>
-          <h1 className="h-display text-3xl">{startup.name}</h1>
-          <p className="serif-italic text-foreground-muted">
-            Verify you represent this company by signing in with an email at{" "}
-            <span className="font-mono text-foreground">{domain ?? "your-company.com"}</span>.
-          </p>
+        <div className="flex items-start gap-4">
+          <CompanyLogo
+            website={startup.website}
+            name={startup.name}
+            color={SECTOR_COLORS[startup.sector]}
+            className="h-16 w-16"
+            square
+          />
+          <div className="space-y-1.5">
+            <p className="eyebrow !mb-0">Claim listing</p>
+            <h1 className="h-display text-3xl">{startup.name}</h1>
+            <p className="serif-italic text-foreground-muted">
+              Verify you represent this company by signing in with an email at{" "}
+              <span className="font-mono text-foreground">{domain ?? "your-company.com"}</span>.
+            </p>
+          </div>
         </div>
 
         <div className="rounded-2xl border border-border bg-background p-6 space-y-5">

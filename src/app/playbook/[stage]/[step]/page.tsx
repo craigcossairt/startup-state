@@ -14,6 +14,7 @@ import { Nav } from "@/components/nav";
 import { PersonaBar } from "@/components/playbook/persona-bar";
 import { StepCompleteToggle } from "@/components/playbook/step-complete-toggle";
 import { StepNavFooter } from "@/components/playbook/step-nav-footer";
+import { StepSynthesisPanel } from "@/components/playbook/step-synthesis-panel";
 import {
   fetchStep,
   fetchStepsForStage,
@@ -106,19 +107,11 @@ export default async function StepPage({
           </div>
         </section>
 
-        {/* AI SYNTHESIS PLACEHOLDER (M4 lands here) */}
-        <section className="bg-background border-b border-border">
-          <div className="mx-auto max-w-[860px] px-6 py-10">
-            <div className="rounded-xl border border-dashed border-border bg-background-alt/50 p-5 text-sm text-foreground-muted">
-              <p className="eyebrow !mb-1.5 !text-[0.6rem]">Personalized for you</p>
-              <p>
-                Set your persona above to see this step rewritten for your
-                business — sector, region, community, goals, all of it. AI
-                synthesis ships in the next milestone.
-              </p>
-            </div>
-          </div>
-        </section>
+        {/* AI SYNTHESIS — streams from /api/playbook/synthesize, cached
+            on (step_id, persona_hash) in playbook_synthesis. */}
+        <Suspense fallback={null}>
+          <StepSynthesisPanel stepId={step.step_id} />
+        </Suspense>
 
         {/* CANONICAL BODY */}
         <section className="bg-background">

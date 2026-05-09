@@ -36,8 +36,13 @@ import {
   paramsToPersona,
   personaToParams,
 } from "@/lib/persona";
-import { Pencil, RotateCcw, ChevronDown } from "lucide-react";
+import { Pencil, RotateCcw, ChevronDown, Sparkles, Loader2, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+type InferResult = {
+  persona: Partial<Persona>;
+  missing: string[];
+};
 
 const STORAGE_KEY = "startup_state.persona";
 
@@ -77,6 +82,12 @@ export function PersonaBar() {
   const [hasFilled, setHasFilled] = React.useState<boolean>(hasUrlPersona);
   const [persona, setPersona] = React.useState<Persona>(personaInUrl);
   const [open, setOpen] = React.useState(false);
+
+  // NL inference state (empty-state path)
+  const [nlInput, setNlInput] = React.useState("");
+  const [inferring, setInferring] = React.useState(false);
+  const [inferred, setInferred] = React.useState<InferResult | null>(null);
+  const [inferError, setInferError] = React.useState<string | null>(null);
 
   // Hydrate from localStorage once on mount if URL has nothing
   React.useEffect(() => {
@@ -132,6 +143,8 @@ export function PersonaBar() {
   const reset = () => {
     setHasFilled(false);
     setPersona(EMPTY_PERSONA);
+    setInferred(null);
+    setNlInput("");
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(STORAGE_KEY);
     }
@@ -139,6 +152,62 @@ export function PersonaBar() {
     for (const key of ["stage", "sector", "region", "goal", "revenue", "demo"]) sp.delete(key);
     sp.delete("community");
     router.replace(`${pathname}${sp.toString() ? `?${sp.toString()}` : ""}`, { scroll: false });
+  };
+
+  const submitNl = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (inferring) return;
+    const text = nlInput.trim();
+    if (text.length < 4) return;
+    setInferring(true);
+    setInferError(null);
+    try {
+      const resp = await fetch("/api/playbook/infer-persona", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!resp.ok) {
+        const j = (await resp.json().catch(() => ({}))) as { error?: string };
+        throw new Error(j.error ?? `HTTP ${resp.status}`);
+      }
+      const json = (await resp.json()) as InferResult;
+      setInferred(json);
+    } catch (e) {
+      setInferError((e as Error).message);
+    } finally {
+      setInferring(false);
+    }
+  };
+
+  const acceptInference = () => {
+    if (!inferred) return;
+    const p: Persona = {
+      stage: (inferred.persona.stage as Persona["stage"]) ?? EMPTY_PERSONA.stage,
+      sector: (inferred.persona.sector as Persona["sector"]) ?? EMPTY_PERSONA.sector,
+      region: (inferred.persona.region as Persona["region"]) ?? EMPTY_PERSONA.region,
+      communities: (inferred.persona.communities as Persona["communities"]) ?? [],
+      goal: (inferred.persona.goal as Persona["goal"]) ?? EMPTY_PERSONA.goal,
+      revenue: (inferred.persona.revenue as Persona["revenue"]) ?? EMPTY_PERSONA.revenue,
+    };
+    commit(p);
+    setInferred(null);
+    setNlInput("");
+  };
+
+  const editInference = () => {
+    if (!inferred) return;
+    const p: Persona = {
+      stage: (inferred.persona.stage as Persona["stage"]) ?? EMPTY_PERSONA.stage,
+      sector: (inferred.persona.sector as Persona["sector"]) ?? EMPTY_PERSONA.sector,
+      region: (inferred.persona.region as Persona["region"]) ?? EMPTY_PERSONA.region,
+      communities: (inferred.persona.communities as Persona["communities"]) ?? [],
+      goal: (inferred.persona.goal as Persona["goal"]) ?? EMPTY_PERSONA.goal,
+      revenue: (inferred.persona.revenue as Persona["revenue"]) ?? EMPTY_PERSONA.revenue,
+    };
+    setPersona(p); // prefill the form
+    setInferred(null);
+    setOpen(true);
   };
 
   return (
@@ -152,9 +221,46 @@ export function PersonaBar() {
             isOpen={open}
           />
         ) : (
-          <EmptyPrompt onStart={() => setOpen(true)} />
+          <EmptyPrompt
+            value={nlInput}
+            onChange={setNlInput}
+            onSubmit={submitNl}
+            onOpenForm={() => setOpen(true)}
+            inferring={inferring}
+          />
         )}
       </div>
+
+      {/* Inference confirmation card */}
+      {inferred && !hasFilled ? (
+        <ConfirmInferenceCard
+          inferred={inferred}
+          onAccept={acceptInference}
+          onEdit={editInference}
+          onDismiss={() => setInferred(null)}
+        />
+      ) : null}
+
+      {/* Inference error */}
+      {inferError && !hasFilled && !inferred ? (
+        <div className="border-t border-border bg-background-alt">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-3 text-xs text-foreground-muted">
+            Couldn&apos;t infer your persona — {inferError}.{" "}
+            <button
+              type="button"
+              onClick={() => {
+                setInferError(null);
+                setOpen(true);
+              }}
+              className="text-primary underline"
+            >
+              Open the full form
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Form panel */}
       {open ? (
         <div className="border-t border-border bg-background-alt">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-5">
@@ -175,9 +281,21 @@ export function PersonaBar() {
 
 /** -------------------- Summary states -------------------- */
 
-function EmptyPrompt({ onStart }: { onStart: () => void }) {
+function EmptyPrompt({
+  value,
+  onChange,
+  onSubmit,
+  onOpenForm,
+  inferring,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSubmit: (e?: React.FormEvent) => void;
+  onOpenForm: () => void;
+  inferring: boolean;
+}) {
   return (
-    <div className="flex items-center gap-3 w-full text-sm">
+    <form onSubmit={onSubmit} className="flex items-center gap-2 sm:gap-3 w-full text-sm">
       <Image
         src="/brand/startup-state-mark.svg"
         alt=""
@@ -185,19 +303,177 @@ function EmptyPrompt({ onStart }: { onStart: () => void }) {
         height={20}
         className="h-5 w-5 shrink-0 opacity-80"
       />
-      <span className="text-foreground-muted truncate">
-        <span className="hidden sm:inline">Tell us about your business so we can personalize this. </span>
-        <span className="sm:hidden">Personalize this Playbook. </span>
-      </span>
-      <button
-        type="button"
-        onClick={onStart}
-        className="ml-auto inline-flex items-center gap-1.5 h-8 rounded-full bg-primary text-white px-3 text-xs font-semibold hover:bg-primary/90 transition-colors shrink-0"
-      >
-        <Pencil className="h-3 w-3" />
-        Personalize
-      </button>
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Tell us about your business in one sentence…"
+        disabled={inferring}
+        className="flex-1 min-w-0 h-8 bg-transparent text-sm placeholder:text-foreground-muted/70 focus:outline-none"
+      />
+      {inferring ? (
+        <Loader2 className="h-4 w-4 text-primary animate-spin shrink-0" />
+      ) : value.trim().length > 3 ? (
+        <button
+          type="submit"
+          className="inline-flex items-center gap-1.5 h-8 rounded-full bg-primary text-white px-3 text-xs font-semibold hover:bg-primary/90 transition-colors shrink-0"
+        >
+          <Sparkles className="h-3 w-3" />
+          Personalize
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={onOpenForm}
+          className="inline-flex items-center gap-1.5 h-8 rounded-md bg-background-alt text-foreground-muted px-2.5 text-xs hover:bg-foreground-muted/15 hover:text-foreground transition-colors shrink-0"
+        >
+          <Pencil className="h-3 w-3" />
+          <span className="hidden sm:inline">Open form</span>
+        </button>
+      )}
+    </form>
+  );
+}
+
+function ConfirmInferenceCard({
+  inferred,
+  onAccept,
+  onEdit,
+  onDismiss,
+}: {
+  inferred: InferResult;
+  onAccept: () => void;
+  onEdit: () => void;
+  onDismiss: () => void;
+}) {
+  const fields: { key: keyof Persona; label: string; render: () => React.ReactNode }[] = [
+    {
+      key: "stage",
+      label: "Stage",
+      render: () =>
+        inferred.persona.stage ? (
+          <Chip>{STAGE_LABEL[inferred.persona.stage as Persona["stage"]]}</Chip>
+        ) : (
+          <UnknownPill label="Pick stage" onEdit={onEdit} />
+        ),
+    },
+    {
+      key: "sector",
+      label: "Sector",
+      render: () =>
+        inferred.persona.sector ? (
+          <Chip>{inferred.persona.sector}</Chip>
+        ) : (
+          <UnknownPill label="Pick sector" onEdit={onEdit} />
+        ),
+    },
+    {
+      key: "region",
+      label: "Region",
+      render: () =>
+        inferred.persona.region ? (
+          <Chip>{inferred.persona.region}</Chip>
+        ) : (
+          <UnknownPill label="Pick region" onEdit={onEdit} />
+        ),
+    },
+    {
+      key: "communities",
+      label: "Communities",
+      render: () =>
+        (inferred.persona.communities ?? []).length > 0 ? (
+          <div className="flex flex-wrap gap-1">
+            {(inferred.persona.communities ?? []).map((c) => (
+              <Chip key={c} className="bg-bright-green/20 text-primary">
+                {c}
+              </Chip>
+            ))}
+          </div>
+        ) : (
+          <span className="text-xs text-foreground-muted">None</span>
+        ),
+    },
+    {
+      key: "goal",
+      label: "Goal",
+      render: () =>
+        inferred.persona.goal ? (
+          <Chip>{inferred.persona.goal}</Chip>
+        ) : (
+          <UnknownPill label="Pick goal" onEdit={onEdit} />
+        ),
+    },
+    {
+      key: "revenue",
+      label: "Revenue",
+      render: () =>
+        inferred.persona.revenue ? (
+          <Chip>{inferred.persona.revenue}</Chip>
+        ) : (
+          <UnknownPill label="Pick revenue" onEdit={onEdit} />
+        ),
+    },
+  ];
+
+  return (
+    <div className="border-t border-bright-green/30 bg-gradient-to-b from-bright-green/8 to-transparent">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-4">
+        <div className="flex items-center gap-2 mb-3">
+          <Sparkles className="h-3.5 w-3.5 text-primary" />
+          <p className="text-[11px] uppercase tracking-[0.18em] font-bold text-primary">
+            Here&apos;s what we picked up
+          </p>
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="ml-auto h-7 w-7 grid place-items-center rounded-md text-foreground-muted hover:bg-background-alt hover:text-foreground transition-colors"
+            aria-label="Dismiss"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2.5 mb-4">
+          {fields.map((f) => (
+            <div key={f.key} className="flex items-baseline gap-2 min-w-0">
+              <span className="text-[10px] uppercase tracking-[0.18em] font-bold text-foreground-muted shrink-0 w-20">
+                {f.label}
+              </span>
+              <div className="min-w-0 flex-1">{f.render()}</div>
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onAccept}
+            className="inline-flex items-center gap-1.5 h-9 rounded-md bg-primary text-white px-4 text-sm font-semibold hover:bg-primary/90 transition-colors"
+          >
+            <Check className="h-3.5 w-3.5" />
+            Looks right
+          </button>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="inline-flex items-center gap-1.5 h-9 rounded-md bg-background-alt px-3 text-sm font-semibold hover:bg-foreground-muted/15 transition-colors"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Edit before saving
+          </button>
+        </div>
+      </div>
     </div>
+  );
+}
+
+function UnknownPill({ label, onEdit }: { label: string; onEdit: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onEdit}
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-dashed border-foreground-muted text-foreground-muted text-xs hover:border-primary hover:text-primary transition-colors"
+    >
+      ? {label}
+    </button>
   );
 }
 

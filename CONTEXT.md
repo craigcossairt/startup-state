@@ -10,7 +10,7 @@ A single, unified web app that serves Utah's startup ecosystem — both founders
   - `/playbook/<stage>/<step>` — the personalized step page (canonical content + AI synthesis + matched programs + curated links)
 - **Persona Bar** — The sticky UI at the top of every Playbook page. Empty state takes a one-sentence NL description and infers the persona via Claude. Filled state shows persona summary chips. Edit panel exposes the 6-field form.
 - **Canonical step content** — The body text + structured links + key claims for each of the 19 steps. Originally crawled from `startup.utah.gov` (one-shot ingest, not an ongoing sync). Stored in `journey_step_canonical`. Owned and editable by GOEO going forward.
-- **Synthesis cache** — Per-`(step_id, persona_hash)` AI-generated step page output, stored in `playbook_synthesis`. Cache miss streams via SSE from `/api/playbook/synthesize`; cache hit replays instantly. The 19 general (no-persona) + 19×6 demo persona = 133 rows are pre-warmed.
+- **Synthesis cache** — *Removed in Round 11.* Earlier iteration cached per-`(step_id, persona_hash)` AI-generated step pages. Personalization is now session-scoped through the chat (see ADR-0002 Round 11 amendment). The `playbook_synthesis` table was dropped.
 - **Map** — The interactive Utah Startup Map at `/startups` (renamed from `/map` in M1). Investor-facing visual surface. Filterable by sector, stage, region, hiring status, revenue, founding year.
 - **Careers** — The job-seeker view at `/careers` (renamed from `/talent` in M1). Same startup database filtered to `is_hiring = true`.
 - **Persona** — The structured profile that drives Playbook synthesis + Map filtering. Schema:

@@ -1,7 +1,8 @@
 # 0002 — Merge Journey + Navigator into the Playbook
 
-**Status:** Accepted (2026-05-09)
-**Decided in:** Round 10 grill (Q1–Q12), in conversation with the bounty owner
+**Status:** Amended 2026-05-09 (Round 11 pivot — see "Round 11 amendment" below)
+**Originally accepted:** 2026-05-09 (Round 10 grill, Q1–Q12)
+**Decided in:** in conversation with the bounty owner
 **Affects:** `/journey`, `/navigator`, `/map`, `/talent`, `/playbook`, `Persona.stage`
 
 ---
@@ -65,13 +66,58 @@ The judge of this bounty has explicitly told us the *winning solution gets imple
 - **C (Q2): mirror startup.utah.gov verbatim.** Rejected: loses the bounty-winning differentiator.
 - **C (Q5): derive journey-stage from persona-stage at runtime.** Rejected: leaves two stage systems in the code forever.
 
+## Round 11 amendment — personalization moves from page to chat
+
+After shipping Round 10, the bounty owner noted that the per-step
+AI synthesis felt redundant: the user had already entered their
+persona, the step page already had canonical content, and an AI
+rewrite of the same material on top didn't add enough new value to
+justify the redundancy. They proposed centralizing the AI moment in
+the navigator chat instead.
+
+### Round 11 decision (Q1, Q2 of the second grill)
+
+Yes to the pivot. Per-step synthesis is removed. Personalization is
+now session-scoped via the chat (which lives in the root layout, so
+it persists across navigation between Playbook + Map + Careers).
+
+Concrete changes:
+
+1. **`StepSynthesisPanel` deleted; `/api/playbook/synthesize` deleted; `playbook_synthesis` table dropped.** The 134 cache rows we pre-warmed in Round 10 M4.d are gone.
+2. **Step pages render `StepMatchedPrograms`** instead — a deterministic, persona-aware panel that uses the existing `matchResources()` scorer + a step→Topic filter. No Claude call. Re-scores client-side on persona change.
+3. **The NL input on `/playbook` landing seeds the FAB chat.** On `acceptInference`, a `playbook-ask-with-seed` CustomEvent dispatches to the FAB. The FAB opens and `sendMessage()`s the user's NL sentence as their first message. The assistant's system prompt is strengthened to require a `suggestNextStep` tool call in this scenario.
+4. **`goToPlaybookStep` and `suggestNextStep` no longer auto-navigate.** They render as "Take me there →" chip-buttons inside the assistant's bubble; the user clicks deliberately. URL persona params forward.
+5. **Persona changes during an active chat thread** insert a `PersonaUpdateBanner` into the message stream rather than resetting context. Fixes the chat-vs-persona drift bug from the Round 11 report.
+6. **Suggested prompts are persona-aware** ("What should I do this week?", "Are there programs specifically for veteran founders?") instead of VC-jargon ("SBIR/STTR routes…"). Also adapt to whether the user's on `/playbook`, `/startups`, or `/careers`.
+
+### Why pivot
+
+The redundancy argument is real: a step page with both a synthesized "for you" body AND the canonical body is double-content; users skim past one. Centralizing personalization in the chat:
+
+- Removes the redundancy on step pages (canonical content + matched programs is enough to read);
+- Makes personalization SESSION-scoped, not page-scoped — the same chat thread follows the user from /playbook landing → step pages → /startups → /careers;
+- Eliminates the chat-vs-page-synthesis drift problem (one source of personalization truth, the chat);
+- Recovers the AI-cost we'd budgeted for synthesis (~$10/year going forward).
+
+### What we lost
+
+- The "the page rewrote itself for you" demo moment is gone. Mitigated by the chat-driven flow being its own demo moment ("type a sentence → chat opens → recommends a step → click → navigate" reads as an even cleaner AI use-case).
+- Anonymous, non-chat-using visitors get a less personalized experience on step pages. The matched-programs panel does still personalize when persona is set, just less dramatically.
+
+### Trade-offs vs. status-quo amendment
+
+We could have left synthesis + just fixed the drift. Rejected because:
+- Round-trip latency on cache miss was a real cold-load tax we couldn't fully eliminate;
+- Two AI surfaces (per-page synthesis + chat) competing for attention is more confusing than one (chat);
+- The user's lived experience clearly preferred the chat-driven flow.
+
 ## File map
 
 - New: `src/app/playbook/page.tsx`, `src/app/playbook/[stage]/page.tsx`, `src/app/playbook/[stage]/[step]/page.tsx`
-- New: `src/app/api/playbook/synthesize/route.ts`, `src/app/api/playbook/infer-persona/route.ts`
-- New: `src/components/playbook/*` (persona-bar, step-card-link, step-synthesis-panel, step-complete-toggle, step-nav-footer, resume-banner, stage-card-link)
+- New: `src/app/api/playbook/infer-persona/route.ts` (`/synthesize` was deleted in Round 11 amendment)
+- New: `src/components/playbook/*` (persona-bar, step-card-link, step-matched-programs, step-complete-toggle, step-nav-footer, resume-banner, stage-card-link). `step-synthesis-panel` was deleted in Round 11 amendment.
 - New: `src/lib/playbook.ts`, `src/lib/playbook-progress.ts`, `src/lib/markdown.ts`, `src/lib/step-topics.ts`
-- New tables: `journey_step_canonical`, `playbook_synthesis`
+- New tables: `journey_step_canonical` (`playbook_synthesis` was created in Round 10 then dropped in Round 11 amendment)
 - New: `src/app/robots.txt/route.ts`, `src/app/sitemap.xml/route.ts`, `src/app/llms.txt/route.ts`
 - New scripts: `scripts/crawl-journey-pages.ts`, `scripts/warm-playbook-cache.ts`, `scripts/geocode-startups.ts`
 - Modified: `src/lib/persona.ts` (STAGES enum: 5 → 4), `src/lib/matching.ts` (STAGE_TOPICS keys), `src/components/nav.tsx` (Playbook label), `src/middleware.ts` (301 flips), `src/components/global-ask-panel.tsx` (cross-product tools)

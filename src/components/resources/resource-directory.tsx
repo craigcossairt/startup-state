@@ -17,8 +17,11 @@
  *   (statewide). This prevents Cedar City BIC from surfacing for SLC.
  */
 import * as React from "react";
+import * as Popover from "@radix-ui/react-popover";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  Check,
+  ChevronDown,
   ExternalLink,
   Mail,
   Search,
@@ -227,28 +230,69 @@ function FilterDropdown({
   onChange: (v: string | null) => void;
   options: string[];
 }) {
+  const [open, setOpen] = React.useState(false);
   return (
-    <div className="relative">
-      <select
-        value={value ?? ""}
-        onChange={(e) => onChange(e.target.value || null)}
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger
         className={cn(
-          "h-10 rounded-md border border-border bg-background pl-3 pr-8 text-sm appearance-none cursor-pointer",
+          "inline-flex items-center justify-between gap-2 h-10 rounded-md border bg-background pl-3 pr-2 text-sm transition-colors min-w-[160px]",
           "focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2",
-          value ? "border-primary text-foreground" : "text-foreground-muted"
+          value
+            ? "border-primary text-foreground"
+            : "border-border text-foreground-muted hover:text-foreground"
         )}
       >
-        <option value="">{label}: All</option>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {label}: {o}
-          </option>
-        ))}
-      </select>
-      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-foreground-muted">
-        ▾
-      </span>
-    </div>
+        <span className="truncate">
+          <span className="text-foreground-muted">{label}:</span>{" "}
+          <span className="text-foreground font-medium">
+            {value ?? "All"}
+          </span>
+        </span>
+        <ChevronDown className="h-3.5 w-3.5 text-foreground-muted shrink-0" />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="start"
+          sideOffset={6}
+          className="z-40 w-64 max-h-[60vh] overflow-y-auto rounded-xl border border-border bg-background shadow-lg p-1.5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+        >
+          <button
+            onClick={() => {
+              onChange(null);
+              setOpen(false);
+            }}
+            className={cn(
+              "w-full text-left rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors flex items-center justify-between",
+              !value ? "bg-accent-soft/30 text-foreground" : "hover:bg-background-alt text-foreground"
+            )}
+          >
+            <span>All</span>
+            {!value ? <Check className="h-3.5 w-3.5 text-primary" /> : null}
+          </button>
+          <div className="border-t border-border my-1" />
+          {options.map((o) => (
+            <button
+              key={o}
+              onClick={() => {
+                onChange(o);
+                setOpen(false);
+              }}
+              className={cn(
+                "w-full text-left rounded-lg px-2.5 py-1.5 text-sm transition-colors flex items-center justify-between",
+                value === o
+                  ? "bg-accent-soft/30 text-foreground font-semibold"
+                  : "hover:bg-background-alt text-foreground"
+              )}
+            >
+              <span className="truncate">{o}</span>
+              {value === o ? (
+                <Check className="h-3.5 w-3.5 text-primary shrink-0" />
+              ) : null}
+            </button>
+          ))}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
 

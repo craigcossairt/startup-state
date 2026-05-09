@@ -124,6 +124,41 @@ html, body {
   font-weight: 400;
 }
 
+/* Playbook step-page body content — minimal editorial prose styles
+   without dragging in the full @tailwindcss/typography plugin. */
+.playbook-prose {
+  color: var(--foreground);
+  line-height: 1.65;
+}
+.playbook-prose > * + * { margin-top: 1em; }
+.playbook-prose h1,
+.playbook-prose h2,
+.playbook-prose h3 {
+  font-family: var(--font-mulish), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+  margin-top: 2em;
+  margin-bottom: 0.4em;
+}
+.playbook-prose h2 { font-size: 1.5rem; }
+.playbook-prose h3 { font-size: 1.2rem; color: var(--foreground); }
+.playbook-prose p { font-size: 1rem; }
+.playbook-prose a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.playbook-prose a:hover { text-decoration-color: var(--primary); }
+.playbook-prose ul,
+.playbook-prose ol { margin-left: 1.25rem; }
+.playbook-prose ul { list-style: disc; }
+.playbook-prose ol { list-style: decimal; }
+.playbook-prose li { margin-top: 0.35em; }
+.playbook-prose strong { font-weight: 700; }
+.playbook-prose blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 1rem;
+  font-style: italic;
+  color: var(--foreground-muted);
+}
+
 /* Map marker pulse animation (used by the realtime stretch) */
 @keyframes pulse-ring {
   0%   { box-shadow: 0 0 0 0 rgba(0,162,76, .6); }

@@ -51,11 +51,8 @@ export function Nav({ children }: { children?: React.ReactNode }) {
         </div>
 
         <nav className="flex items-center gap-0.5 sm:gap-1">
-          <NavLink href="/journey" active={pathname.startsWith("/journey")}>
-            Journey
-          </NavLink>
-          <NavLink href="/navigator" active={pathname.startsWith("/navigator")}>
-            Navigator
+          <NavLink href="/playbook" active={pathname.startsWith("/playbook")}>
+            Playbook
           </NavLink>
           <NavLink href="/startups" active={pathname.startsWith("/startups")}>
             Startups

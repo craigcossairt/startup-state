@@ -1,3 +1,14 @@
+## Quick Start
+
+```bash
+pnpm install               # see "Tooling quirks" if it errors on ignored builds
+pnpm dev                   # http://localhost:3000
+pnpm build                 # Next.js production build
+pnpm ingest                # rebuild Supabase data from data/*.json (rare)
+```
+
+Project context: see [CONTEXT.md](./CONTEXT.md) for the glossary, schema, and design decisions. Live-demo walkthrough: [docs/demo-script.md](./docs/demo-script.md).
+
 ## Workflow
 
 - Active branch: `hackathon-build`. Pushes to `main` are hook-blocked; use feature branches and merge via PR.
@@ -6,7 +17,7 @@
 
 ## Tooling quirks
 
-- **pnpm 11 strict-builds**: `pnpm install` exits 1 if any deps have ignored build scripts. Approval lives in `pnpm-workspace.yaml` as `allowBuilds: { sharp: true, esbuild: true, unrs-resolver: true }` — NOT in `package.json` `pnpm.onlyBuiltDependencies`.
+- **pnpm 11 strict-builds**: `pnpm install` exits 1 if any deps have ignored build scripts. The actual approval is `allowBuilds: { sharp: true, esbuild: true, unrs-resolver: true }` in `pnpm-workspace.yaml`. The legacy `pnpm.onlyBuiltDependencies` array in `package.json` is redundant but harmless — leave it.
 - **Shell pre-sets `ANTHROPIC_API_KEY=''`** (Claude Code guardrail), which blocks Node `--env-file` from loading the real key. For scripts that hit Anthropic directly: `unset ANTHROPIC_API_KEY ANTHROPIC_BASE_URL && node --env-file=.env.local --import tsx scripts/foo.ts`.
 - **Anthropic Haiku rate limit** is 50 RPM. Throttle batch scripts to ~30 RPM (2s sleep between requests).
 
@@ -24,6 +35,14 @@
 - shadcn-style primitives are hand-rolled in `src/components/ui/`; do NOT run the shadcn CLI to add components.
 - `cn()` (clsx + tailwind-merge) lives at `src/lib/utils.ts` — use for all className composition.
 - Logo loading is multi-source: `<CompanyLogo>` cascades Clearbit → Google Favicon → initials. Don't bypass it.
+
+## Routes & key files
+
+- **Routes**: `/` landing · `/navigator` smart form + chat · `/map` + `/map/add` + `/map?embed=1` · `/talent` job seekers · `/claim/[id]` + `/claim/[id]/edit` · `/admin` GOED audit + queue.
+- **Schema-of-record**: `src/lib/persona.ts` (6-field Persona + 6 demo personas), `src/lib/startup.ts` (Startup type + sector colors), `src/lib/matching.ts` (Goal→Topic + Community scoring).
+- **AI grounding prompt**: `src/app/api/chat/route.ts` — edit here when tweaking how Claude Haiku answers.
+- **Supabase clients**: `src/lib/supabase/{browser,server}.ts`. The service-role client only works server-side and only on Vercel (env-injected by integration).
+- **Migrations live in**: `supabase/migrations/*.sql` — apply via the Supabase MCP `apply_migration` tool, not via `supabase CLI`.
 
 ## Supabase
 

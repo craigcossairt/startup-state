@@ -5,8 +5,8 @@ import Image from "next/image";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import * as Dialog from "@radix-ui/react-dialog";
-import { usePathname, useSearchParams } from "next/navigation";
-import { Send, X, Loader2, Sparkles } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Send, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   EMPTY_PERSONA,
@@ -24,6 +24,24 @@ type Resource = {
   link: string | null;
 };
 
+type Startup = {
+  id: string;
+  name: string;
+  sector: string;
+  stage: string | null;
+  region: string | null;
+  city: string | null;
+  is_hiring: boolean;
+  description: string | null;
+};
+
+type FilterArgs = {
+  sectors?: string[];
+  stages?: string[];
+  regions?: string[];
+  hiringOnly?: boolean;
+};
+
 /**
  * Global Ask the Navigator — mounted in the root layout, persists on every
  * page. Fetches resources lazily on first open. Persona is derived from URL
@@ -33,10 +51,14 @@ type Resource = {
 export function GlobalAskPanel() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [resources, setResources] = React.useState<Resource[] | null>(null);
+  const [startups, setStartups] = React.useState<Startup[] | null>(null);
   const [footerVisible, setFooterVisible] = React.useState(false);
   const [input, setInput] = React.useState("");
+  const [lastApplied, setLastApplied] = React.useState<FilterArgs | null>(null);
+  const appliedToolCallIdsRef = React.useRef<Set<string>>(new Set());
 
   // Hide on the claim flow + admin (out of scope for the public assistant).
   // IMPORTANT: this is computed before any conditional hook calls but
@@ -72,14 +94,22 @@ export function GlobalAskPanel() {
     return () => obs.disconnect();
   }, [pathname, hideOn]);
 
-  // Fetch resources on first open (cached for the session)
+  // Fetch resources + startups on first open (cached for the session)
   React.useEffect(() => {
-    if (!open || resources) return;
-    fetch("/api/resources")
-      .then((r) => r.json())
-      .then((j) => setResources(j.resources ?? []))
-      .catch(() => setResources([]));
-  }, [open, resources]);
+    if (!open) return;
+    if (!resources) {
+      fetch("/api/resources")
+        .then((r) => r.json())
+        .then((j) => setResources(j.resources ?? []))
+        .catch(() => setResources([]));
+    }
+    if (!startups) {
+      fetch("/api/startups")
+        .then((r) => r.json())
+        .then((j) => setStartups(j.startups ?? []))
+        .catch(() => setStartups([]));
+    }
+  }, [open, resources, startups]);
 
   // Top 25 resources to ground the assistant — for /navigator we'd ideally
   // pass the filtered set, but globally we just send the full resource list
@@ -104,14 +134,56 @@ export function GlobalAskPanel() {
               communities: r.communities,
               link: r.link,
             })),
+            startups: (startups ?? []).map((s) => ({
+              id: s.id,
+              name: s.name,
+              sector: s.sector,
+              stage: s.stage,
+              region: s.region,
+              city: s.city,
+              is_hiring: s.is_hiring,
+              description: s.description,
+            })),
             ...(typeof body === "object" && body !== null ? body : {}),
           },
         }),
       }),
-    [persona, demoName, topResources]
+    [persona, demoName, topResources, startups]
   );
 
   const { messages, sendMessage, status, error } = useChat({ transport });
+
+  // Watch for applyMapFilters tool-call results from the assistant.
+  // When one arrives that we haven't seen before, push the URL update
+  // so the live map applies it. Only fires when the user is on /map.
+  React.useEffect(() => {
+    if (!pathname.startsWith("/map")) return;
+    for (const msg of messages) {
+      for (const part of msg.parts) {
+        // The tool-result part name in AI SDK v6 is `tool-<toolName>` with input
+        const isApply =
+          (part as { type?: string }).type === "tool-applyMapFilters";
+        if (!isApply) continue;
+        const tcId = (part as { toolCallId?: string }).toolCallId;
+        if (!tcId || appliedToolCallIdsRef.current.has(tcId)) continue;
+        const inp = (part as { input?: FilterArgs }).input;
+        if (!inp) continue;
+
+        appliedToolCallIdsRef.current.add(tcId);
+        const sp = new URLSearchParams(searchParams);
+        // Wipe any existing filter params so we don't accumulate
+        for (const k of ["sector", "stage", "region", "revenue", "hiring"]) {
+          sp.delete(k);
+        }
+        for (const v of inp.sectors ?? []) sp.append("sector", v);
+        for (const v of inp.stages ?? []) sp.append("stage", v);
+        for (const v of inp.regions ?? []) sp.append("region", v);
+        if (inp.hiringOnly) sp.set("hiring", "true");
+        router.replace(`/map?${sp.toString()}`, { scroll: false });
+        setLastApplied(inp);
+      }
+    }
+  }, [messages, pathname, router, searchParams]);
   const submit = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!input.trim() || status === "streaming") return;
@@ -181,9 +253,15 @@ export function GlobalAskPanel() {
 
             <div className="px-5 pt-3 pb-2 border-b border-border">
               <p className="text-[11px] text-foreground-muted leading-relaxed">
-                Grounded only in Utah&apos;s state-supported resources.
+                Grounded in Utah&apos;s state-supported resources + the live
+                startup directory. I can apply filters to your map.
                 {demoName ? ` Demo as ${demoName}.` : ""}
               </p>
+              {lastApplied && isMap && (
+                <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft/40 px-2.5 py-1 text-[10px] font-semibold text-foreground">
+                  Map filtered: {describeApplied(lastApplied)}
+                </p>
+              )}
             </div>
 
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
@@ -285,6 +363,15 @@ function Markdown({ text }: { text: string }) {
       dangerouslySetInnerHTML={{ __html: `<p>${html}</p>` }}
     />
   );
+}
+
+function describeApplied(f: FilterArgs): string {
+  const bits: string[] = [];
+  if (f.sectors?.length) bits.push(f.sectors.join(", "));
+  if (f.stages?.length) bits.push(f.stages.join("/"));
+  if (f.regions?.length) bits.push(f.regions.join(", "));
+  if (f.hiringOnly) bits.push("hiring only");
+  return bits.length ? bits.join(" · ") : "all startups";
 }
 
 function buildSuggestions({

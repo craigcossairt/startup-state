@@ -45,7 +45,16 @@ export function StartupSheet({
     >
       <Dialog.Portal>
         <Dialog.Content
-          className="fixed right-0 top-0 z-40 h-full w-full sm:max-w-md bg-background shadow-2xl border-l border-border data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right"
+          className={[
+            // Mobile: full-screen sheet
+            "fixed inset-0 z-30 bg-background sm:inset-auto",
+            // Desktop: floating card to the right of map, leaves nav + filter bar clickable
+            "sm:right-3 sm:top-[7.25rem] sm:bottom-3 sm:left-auto",
+            "sm:w-[28rem] sm:max-w-[calc(100vw-1.5rem)]",
+            "sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl",
+            "overflow-hidden",
+            "data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right",
+          ].join(" ")}
           onInteractOutside={(e) => e.preventDefault()}
         >
           {startup && (
@@ -92,12 +101,21 @@ function Body({
           background: `linear-gradient(135deg, ${SECTOR_COLORS[startup.sector]}1a 0%, transparent 70%)`,
         }}
       >
-        <Dialog.Close
-          onClick={onClose}
-          className="absolute right-3 top-3 h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-background-alt transition-colors"
-        >
-          <X className="h-4 w-4" />
-        </Dialog.Close>
+        <div className="absolute right-2 top-2 flex items-center gap-1">
+          <Link
+            href={`/claim/${startup.id}`}
+            title={`Claim ${startup.name}`}
+            className="h-8 w-8 inline-flex items-center justify-center rounded-md text-foreground-muted hover:text-primary hover:bg-background-alt transition-colors"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </Link>
+          <Dialog.Close
+            onClick={onClose}
+            className="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-background-alt transition-colors"
+          >
+            <X className="h-4 w-4" />
+          </Dialog.Close>
+        </div>
 
         <div className="flex items-center gap-3 mb-3">
           <CompanyLogo
@@ -259,23 +277,17 @@ function Body({
           </div>
         </Section>
 
-        <div className="rounded-xl border border-primary/20 bg-accent-soft/20 p-4">
-          <p className="eyebrow !text-[0.6rem] !mb-1">Own this company?</p>
-          <h3 className="font-display font-bold text-sm mb-2">
-            Claim {startup.name} in 60 seconds
-          </h3>
-          <Button asChild variant="primary" className="w-full">
-            <Link href={`/claim/${startup.id}`}>
-              <Pencil className="h-3.5 w-3.5" />
-              Claim this listing
-            </Link>
-          </Button>
-          <p className="text-[10px] text-foreground-muted mt-2 leading-snug">
-            Verification by magic link to an email at{" "}
-            <span className="font-mono text-foreground">{domain ?? "your-company.com"}</span>.
-            All edits are tracked in the audit log.
-          </p>
-        </div>
+        <p className="text-[10px] text-foreground-muted leading-snug pt-3 border-t border-border">
+          Own this company?{" "}
+          <Link
+            href={`/claim/${startup.id}`}
+            className="font-semibold text-primary hover:underline"
+          >
+            Claim this listing →
+          </Link>{" "}
+          Magic-link verification to{" "}
+          <span className="font-mono text-foreground">{domain ?? "your-company.com"}</span>.
+        </p>
       </div>
     </div>
   );

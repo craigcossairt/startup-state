@@ -1,6 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Mulish, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import { GlobalAskPanel } from "@/components/global-ask-panel";
+import { Footer } from "@/components/footer";
 
 const mulish = Mulish({
   variable: "--font-mulish",
@@ -42,6 +45,10 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
+        <Footer />
+        <Suspense fallback={null}>
+          <GlobalAskPanel />
+        </Suspense>
       </body>
     </html>
   );

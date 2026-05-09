@@ -1,12 +1,10 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   Compass,
   Lightbulb,
   Map as MapIcon,
   Rocket,
-  Sparkles,
   TrendingUp,
   Trophy,
   Users,
@@ -131,12 +129,21 @@ export default async function HomePage() {
               </Button>
             </div>
 
-            {/* WalletHub credibility callout */}
-            <div className="mt-12 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs text-white/80 backdrop-blur">
-              <Trophy className="h-3.5 w-3.5 text-bright-green" />
-              <span>
-                <span className="font-bold text-white">#1</span> best state to start a business
-                <span className="opacity-60"> · WalletHub, January 2023</span>
+            {/* Credibility row — folds the former "Why Utah?" section */}
+            <div className="mt-12 flex flex-wrap items-center gap-3 text-xs">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-white/85 backdrop-blur">
+                <Trophy className="h-3.5 w-3.5 text-bright-green" />
+                <span>
+                  <span className="font-bold text-white">#1</span> best state to start a business
+                  <span className="opacity-60"> · WalletHub, Jan 2023</span>
+                </span>
+              </span>
+              <span className="hidden md:inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-white/85 backdrop-blur">
+                <span className="opacity-70">Pro-business policy</span>
+                <span className="opacity-30">·</span>
+                <span className="opacity-70">Three-university talent pipe</span>
+                <span className="opacity-30">·</span>
+                <span className="opacity-70">2× Bay Area runway</span>
               </span>
             </div>
 
@@ -249,74 +256,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* WHY UTAH (Arches photo + value props) ============== */}
-        <section className="relative isolate overflow-hidden">
-          <div className="absolute inset-0 -z-10">
-            <Image
-              src="/brand/cover-night-arches.webp"
-              alt=""
-              fill
-              priority={false}
-              className="object-cover opacity-95"
-              sizes="100vw"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-midnight via-midnight/85 to-midnight/40" />
-          </div>
-
-          <div className="relative mx-auto max-w-[1200px] px-6 py-24 text-white">
-            <div className="max-w-2xl">
-              <p className="eyebrow !text-bright-green !mb-3">Why Utah?</p>
-              <h2 className="h-display text-4xl sm:text-5xl mb-6">
-                The country&apos;s fastest-growing state — and the most accessible startup ecosystem in the West.
-              </h2>
-              <p className="text-lg text-white/80 leading-relaxed">
-                Pro-business policy. A talent pipeline rooted in three universities and the federal government&apos;s testbeds. Cost-of-living that lets seed-stage runway last twice as long as the Bay.
-              </p>
-            </div>
-
-            <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl">
-              <ValueCard
-                icon={<Sparkles className="h-5 w-5" />}
-                title="Personalized."
-                body="Five questions, instant matches. Ask the assistant follow-ups; it cites only programs we surfaced."
-              />
-              <ValueCard
-                icon={<MapIcon className="h-5 w-5" />}
-                title="Investor-grade map."
-                body="Every Utah startup we track on one beautiful, filterable view. Built for projection."
-              />
-              <ValueCard
-                icon={<Users className="h-5 w-5" />}
-                title="Owned by founders."
-                body="Companies claim listings via magic-link to their company-domain email. Audit-logged."
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* FOOTER =========================================== */}
-        <footer className="border-t border-border bg-background-alt">
-          <div className="mx-auto max-w-[1200px] px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-foreground-muted">
-            <p>
-              Built for the AI Builder Day bounty · Submission for the Utah
-              Governor&apos;s Office of Economic Opportunity.
-            </p>
-            <div className="flex items-center gap-4 flex-wrap">
-              <Link href="/navigator" className="hover:text-foreground">Navigator</Link>
-              <Link href="/map" className="hover:text-foreground">Map</Link>
-              <Link href="/talent" className="hover:text-foreground">Talent</Link>
-              <Link href="/admin" className="hover:text-foreground">GOED admin</Link>
-              <a
-                href="https://startup.utah.gov"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-foreground"
-              >
-                startup.utah.gov ↗
-              </a>
-            </div>
-          </div>
-        </footer>
       </main>
     </>
   );
@@ -331,24 +270,3 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-function ValueCard({
-  icon,
-  title,
-  body,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  body: string;
-}) {
-  return (
-    <article>
-      <div className="h-9 w-9 rounded-md bg-bright-green/15 text-bright-green grid place-items-center mb-3">
-        {icon}
-      </div>
-      <h3 className="font-display font-extrabold text-lg tracking-tight mb-1.5 text-white">
-        {title}
-      </h3>
-      <p className="text-sm text-white/70 leading-relaxed">{body}</p>
-    </article>
-  );
-}

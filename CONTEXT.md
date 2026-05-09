@@ -99,3 +99,37 @@ After core build completed at 18:50 MT — well ahead of schedule. Locked-in ext
 **Logo source policy:** primary = `logo.clearbit.com/<domain>`; fallback = Google Favicon API at sz=256; final fallback = initials avatar with sector color.
 
 **Topographic background:** Heropatterns' MIT-licensed "topography" SVG pattern, tinted in brand greens at low opacity.
+
+## Phase 7 — Refined polish + sticky WOW (2026-05-08 ~20:00 MT)
+
+User-driven Round 7 polish + the staff's strategic asks. Locked-in:
+
+### Polish bucket A
+- **A1** Slide-over → narrower floating panel below nav (keeps nav clickable). Mobile stays full-screen.
+- **A2** Search dropdown z-index fix (portaled).
+- **A3** Demote "Claim listing" — secondary `Pencil` icon button in slide-over header.
+- **A4** GOEO secondary logo in nav (md+); collapses to mark only on mobile.
+- **A5** Replace Sparkles → SS mark on "Ask the Navigator"; persist on **every** page with context-appropriate suggestions.
+- **A6** Fold "Why Utah?" into landing hero — no separate section.
+
+### Map bucket B
+- **B1** Logos on map dots — Mapbox image atlas seeded with Google Favicon API for each domain.
+- **B2** Auto-photo seeding via `og:image` parse from each company's homepage; manual gallery overrides.
+- **B3** Auto-jobs from careers page (Greenhouse/Lever public APIs fast-path; Claude extraction fallback).
+
+### Strategic / WOW bucket C
+- **C1 ★** Saved Searches with email digests — primary new WOW. "Save this filter" on `/map`, `/talent`, `/navigator` → email-gated saved row → Supabase Cron sends digest of new matches. Maps directly to staff's "notify me when X startup is available" wishlist.
+- **C2** "Welcome back" sticky persona via localStorage; landing nudges return visitors.
+- **C3** Investor outreach mode in `/admin` — curate filtered startups → shareable read-only "Utah Top 10"–style page for global investor outreach.
+
+### Pages bucket D (revised per user)
+- **D1** Events — *external link* in nav to `business.utah.gov/events/list/?tribe_eventcategory[0]=2732`. No internal page.
+- **D2** News — internal `/news` page mirroring `startup.utah.gov/news/` content (don't fabricate).
+- **D3** Footer — replicate `startup.utah.gov` footer content + style updates; **remove Journey column**; replace with email + social.
+- **~~Contact~~** — dropped (footer covers it).
+- **D4** Swag page — *deferred*; the Small Icon + Large Gradient patterns get used on page-section backgrounds instead.
+
+### Brand patterns inventory
+- **Topographical Lines** (in use) — varied-weight contour lines, purple 20% on midnight blue.
+- **Small Icon** — brand mark tiled diagonally (alternating direction rows). Use: page-section backgrounds (footer, "Saved Searches" CTA panels).
+- **Large Gradient** — overlapping mark glyphs at descending opacity. Use: hero side accents, statement sections.

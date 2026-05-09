@@ -1,0 +1,312 @@
+"use client";
+
+import * as React from "react";
+import Image from "next/image";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport, type UIMessage } from "ai";
+import * as Dialog from "@radix-ui/react-dialog";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Send, X, Loader2, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  EMPTY_PERSONA,
+  paramsToPersona,
+  DEMO_PERSONAS,
+  type Persona,
+} from "@/lib/persona";
+
+type Resource = {
+  id: number;
+  title: string;
+  description: string | null;
+  topics: string[];
+  communities: string[];
+  link: string | null;
+};
+
+/**
+ * Global Ask the Navigator — mounted in the root layout, persists on every
+ * page. Fetches resources lazily on first open. Persona is derived from URL
+ * params on /navigator; otherwise falls back to the empty exploring persona
+ * with a "browsing" demo name.
+ */
+export function GlobalAskPanel() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [open, setOpen] = React.useState(false);
+  const [resources, setResources] = React.useState<Resource[] | null>(null);
+
+  // Hide on the claim flow + admin (out of scope for the public assistant)
+  const hideOn =
+    pathname.startsWith("/claim") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/auth");
+  if (hideOn) return null;
+
+  const isNavigator = pathname.startsWith("/navigator");
+  const isMap = pathname.startsWith("/map");
+  const isTalent = pathname.startsWith("/talent");
+
+  const persona: Persona = isNavigator
+    ? paramsToPersona(searchParams)
+    : EMPTY_PERSONA;
+
+  const demoId = searchParams.get("demo");
+  const demoName = demoId
+    ? DEMO_PERSONAS.find((d) => d.id === demoId)?.name
+    : undefined;
+
+  // Fetch resources on first open (cached for the session)
+  React.useEffect(() => {
+    if (!open || resources) return;
+    fetch("/api/resources")
+      .then((r) => r.json())
+      .then((j) => setResources(j.resources ?? []))
+      .catch(() => setResources([]));
+  }, [open, resources]);
+
+  // Top 25 resources to ground the assistant — for /navigator we'd ideally
+  // pass the filtered set, but globally we just send the full resource list
+  // (truncated to keep the prompt under control).
+  const topResources = React.useMemo(() => {
+    if (!resources) return [];
+    return resources.slice(0, 25);
+  }, [resources]);
+
+  const transport = React.useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        prepareSendMessagesRequest: ({ messages, body }) => ({
+          body: {
+            messages,
+            persona: { ...persona, demoName },
+            resources: topResources.map((r) => ({
+              title: r.title,
+              description: r.description,
+              topics: r.topics,
+              communities: r.communities,
+              link: r.link,
+            })),
+            ...(typeof body === "object" && body !== null ? body : {}),
+          },
+        }),
+      }),
+    [persona, demoName, topResources]
+  );
+
+  const { messages, sendMessage, status, error } = useChat({ transport });
+
+  const [input, setInput] = React.useState("");
+  const submit = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!input.trim() || status === "streaming") return;
+    sendMessage({ text: input.trim() });
+    setInput("");
+  };
+
+  const suggestions = React.useMemo(
+    () => buildSuggestions({ persona, isMap, isTalent, isNavigator }),
+    [persona, isMap, isTalent, isNavigator]
+  );
+
+  const heading =
+    isMap
+      ? "Ask about Utah"
+      : isTalent
+      ? "Ask about hiring companies"
+      : "Ask the Navigator";
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="fixed right-4 sm:right-6 bottom-4 sm:bottom-6 z-30 inline-flex items-center gap-2 h-11 sm:h-12 rounded-full bg-midnight text-white pl-2.5 pr-4 sm:pl-3 sm:pr-5 shadow-lg hover:bg-onyx transition-colors group"
+        aria-label="Ask the Navigator"
+      >
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-white">
+          <Image
+            src="/brand/startup-state-mark.svg"
+            alt=""
+            width={18}
+            height={18}
+            className="h-[18px] w-[18px]"
+          />
+        </span>
+        <span className="font-display font-bold text-sm">
+          Ask the Navigator
+        </span>
+      </button>
+
+      <Dialog.Root open={open} onOpenChange={setOpen} modal={false}>
+        <Dialog.Portal>
+          <Dialog.Content
+            onInteractOutside={(e) => e.preventDefault()}
+            className="fixed inset-0 z-40 sm:inset-auto sm:right-3 sm:top-[7.25rem] sm:bottom-3 sm:left-auto sm:w-[28rem] sm:max-w-[calc(100vw-1.5rem)] bg-background sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl flex flex-col data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right"
+          >
+            <header className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+              <div className="flex items-center gap-2">
+                <Image
+                  src="/brand/startup-state-mark.svg"
+                  alt=""
+                  width={18}
+                  height={18}
+                />
+                <h2 className="font-display font-extrabold text-sm">{heading}</h2>
+              </div>
+              <Dialog.Close className="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-background-alt">
+                <X className="h-4 w-4" />
+              </Dialog.Close>
+            </header>
+
+            <div className="px-5 pt-3 pb-2 border-b border-border">
+              <p className="text-[11px] text-foreground-muted leading-relaxed">
+                Grounded only in Utah&apos;s state-supported resources.
+                {demoName ? ` Demo as ${demoName}.` : ""}
+              </p>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+              {messages.length === 0 && (
+                <div className="space-y-2">
+                  <p className="eyebrow !mb-1">Try asking</p>
+                  {suggestions.map((s, i) => (
+                    <button
+                      key={i}
+                      onClick={() => sendMessage({ text: s })}
+                      className="block w-full text-left text-sm px-3 py-2 rounded-lg border border-border hover:bg-background-alt hover:border-primary/30 transition-colors"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {messages.map((m) => (
+                <Bubble key={m.id} message={m} />
+              ))}
+
+              {status === "streaming" && (
+                <div className="flex items-center gap-2 text-foreground-muted text-xs">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Thinking…
+                </div>
+              )}
+
+              {error && (
+                <p className="text-xs text-red-600">
+                  Error: {error.message ?? "something went wrong"}
+                </p>
+              )}
+            </div>
+
+            <form
+              onSubmit={submit}
+              className="border-t border-border p-3 flex items-center gap-2"
+            >
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask anything about Utah's resources…"
+                className="flex-1 h-10 rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              />
+              <Button
+                type="submit"
+                size="icon"
+                disabled={!input.trim() || status === "streaming"}
+              >
+                <Send className="h-4 w-4" />
+              </Button>
+            </form>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
+  );
+}
+
+function Bubble({ message }: { message: UIMessage }) {
+  const role = message.role;
+  const text = message.parts
+    .filter((p): p is { type: "text"; text: string } => p.type === "text")
+    .map((p) => p.text)
+    .join("");
+  if (!text) return null;
+  return (
+    <div className={role === "user" ? "flex justify-end" : "flex justify-start"}>
+      <div
+        className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+          role === "user"
+            ? "bg-primary text-white"
+            : "bg-background-alt text-foreground"
+        }`}
+      >
+        {role === "assistant" ? (
+          <Markdown text={text} />
+        ) : (
+          <span className="whitespace-pre-wrap">{text}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Markdown({ text }: { text: string }) {
+  const html = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n\n/g, "</p><p>")
+    .replace(/\n/g, "<br/>");
+  return (
+    <div
+      className="space-y-2 [&_strong]:text-midnight [&_strong]:font-bold"
+      dangerouslySetInnerHTML={{ __html: `<p>${html}</p>` }}
+    />
+  );
+}
+
+function buildSuggestions({
+  persona,
+  isMap,
+  isTalent,
+  isNavigator,
+}: {
+  persona: Persona;
+  isMap: boolean;
+  isTalent: boolean;
+  isNavigator: boolean;
+}): string[] {
+  const out: string[] = [];
+
+  if (isNavigator) {
+    if (persona.goal === "Find funding") {
+      out.push("Which of these is best for a first non-dilutive grant?");
+      out.push("Compare SBIR/STTR routes for someone at my stage.");
+    }
+    if (persona.communities.includes("Veteran")) {
+      out.push("What veteran-specific programs should I prioritize?");
+    }
+    if (persona.communities.includes("Woman-owned")) {
+      out.push("Which programs prioritize women-owned businesses?");
+    }
+    if (persona.region !== "Wasatch Front") {
+      out.push(`Are there programs specifically for ${persona.region}?`);
+    }
+    out.push("Which of these resources is the easiest to start with?");
+  } else if (isMap) {
+    out.push("How does Utah's startup ecosystem compare to Denver or Boise?");
+    out.push("Which sectors are growing fastest in Utah?");
+    out.push("Where are the most-funded companies based — Lehi or SLC?");
+  } else if (isTalent) {
+    out.push("Which Utah companies are hiring software engineers right now?");
+    out.push("How does Utah's talent pipeline differ from the Bay Area?");
+    out.push("What benefits do Utah startups typically offer relocators?");
+  } else {
+    out.push("What makes Utah the best state to start a company?");
+    out.push("How do I figure out which state programs apply to me?");
+    out.push("How do I claim my company's listing?");
+  }
+  return out.slice(0, 4);
+}

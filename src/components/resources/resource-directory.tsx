@@ -34,6 +34,7 @@ import {
 } from "@/lib/matching";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { PersonaQuickPickDropdown } from "@/components/resources/persona-quick-pick";
 
 type Props = {
   resources: Resource[];
@@ -148,21 +149,24 @@ export function ResourceDirectory({ resources }: Props) {
           />
         </div>
 
-        <p className="text-xs text-foreground-muted mb-5">
-          {hasPersona ? (
-            <>
-              <span className="font-semibold text-foreground">{visible.length}</span>{" "}
-              of {filtered.length} program{filtered.length === 1 ? "" : "s"} —
-              sorted for {persona.stage.toLowerCase()}-stage{" "}
-              {persona.sector.toLowerCase()} founders in {persona.region}.
-            </>
-          ) : (
-            <>
-              <span className="font-semibold text-foreground">{visible.length}</span>{" "}
-              of {filtered.length} programs — set your persona above to sort by relevance.
-            </>
-          )}
-        </p>
+        <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
+          <p className="text-xs text-foreground-muted">
+            {hasPersona ? (
+              <>
+                <span className="font-semibold text-foreground">{visible.length}</span>{" "}
+                of {filtered.length} program{filtered.length === 1 ? "" : "s"} —
+                sorted for {persona.stage.toLowerCase()}-stage{" "}
+                {persona.sector.toLowerCase()} founders in {persona.region}.
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-foreground">{visible.length}</span>{" "}
+                of {filtered.length} programs — set your persona above to sort by relevance.
+              </>
+            )}
+          </p>
+          <PersonaQuickPickDropdown />
+        </div>
 
         {/* Cards */}
         {visible.length === 0 ? (

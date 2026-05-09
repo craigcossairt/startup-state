@@ -1,61 +1,84 @@
 "use client";
 
 /**
- * <PersonaQuickPick>
+ * <PersonaQuickPickDropdown>
  *
- * Pill row for /resources that lets a visitor switch between the 6
- * bounty test personas in one click. Updates URL params + localStorage
- * + dispatches persona-changed so the rest of the page (PersonaBar,
- * ResourceDirectory, GlobalAskPanel) all re-derive instantly.
+ * Inline dropdown that switches the active persona on /resources.
+ * Sits on the same row as the "X of Y programs" count, replacing the
+ * Round 13.1 standalone pill row.
  *
- * Reuses Round 8 / Phase 2 demo persona definitions from src/lib/persona.
+ * "Yourself" remembers your real persona:
+ *  - When the user manually sets persona via the persona bar (no
+ *    ?demo= active), persona-bar.tsx writes it to STORAGE_KEY_OWN.
+ *  - When the user picks a demo persona, ?demo=<id> goes in URL and
+ *    STORAGE_KEY_OWN is left untouched.
+ *  - When the user picks "Yourself", we read STORAGE_KEY_OWN. If
+ *    found, re-apply it — restoring whatever they had before
+ *    demo-switching. If not found, clear the persona entirely.
  */
 import * as React from "react";
+import * as Popover from "@radix-ui/react-popover";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { Sparkles, X as XIcon } from "lucide-react";
+import { Sparkles, Check, ChevronDown } from "lucide-react";
 import {
   DEMO_PERSONAS,
-  EMPTY_PERSONA,
   personaToParams,
+  STAGES,
   type Persona,
 } from "@/lib/persona";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "startup_state.persona";
+export const STORAGE_KEY_OWN = "startup_state.persona.own";
 
-export function PersonaQuickPick() {
+function loadOwnPersona(): Persona | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_OWN);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<Persona>;
+    if (!parsed.stage) return null;
+    if (!(STAGES as readonly string[]).includes(parsed.stage as string))
+      return null;
+    return parsed as Persona;
+  } catch {
+    return null;
+  }
+}
+
+export function PersonaQuickPickDropdown() {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
   const activeDemoId = sp.get("demo");
+  const [open, setOpen] = React.useState(false);
 
-  const apply = (persona: Persona, demoId?: string) => {
+  const activeLabel = activeDemoId
+    ? DEMO_PERSONAS.find((p) => p.id === activeDemoId)?.name ?? "Yourself"
+    : "Yourself";
+
+  const writeUrlAndLS = (
+    persona: Persona | null,
+    demoId: string | undefined
+  ) => {
     const next = new URLSearchParams(sp);
     for (const key of ["stage", "sector", "region", "goal", "revenue", "demo"])
       next.delete(key);
     next.delete("community");
-    const ppp = personaToParams(persona);
-    for (const [k, v] of ppp) {
-      if (k === "community") next.append(k, v);
-      else next.set(k, v);
+    if (persona) {
+      const ppp = personaToParams(persona);
+      for (const [k, v] of ppp) {
+        if (k === "community") next.append(k, v);
+        else next.set(k, v);
+      }
     }
     if (demoId) next.set("demo", demoId);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(persona));
-      window.dispatchEvent(new CustomEvent("persona-changed"));
-    } catch {
-      /* ignore */
-    }
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-  };
-
-  const clear = () => {
-    const next = new URLSearchParams(sp);
-    for (const key of ["stage", "sector", "region", "goal", "revenue", "demo"])
-      next.delete(key);
-    next.delete("community");
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
+      if (persona) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(persona));
+      } else {
+        window.localStorage.removeItem(STORAGE_KEY);
+      }
       window.dispatchEvent(new CustomEvent("persona-changed"));
     } catch {
       /* ignore */
@@ -66,52 +89,108 @@ export function PersonaQuickPick() {
     );
   };
 
+  const pickDemo = (id: string, persona: Persona) => {
+    writeUrlAndLS(persona, id);
+    setOpen(false);
+  };
+
+  const pickYourself = () => {
+    const own = loadOwnPersona();
+    writeUrlAndLS(own, undefined);
+    setOpen(false);
+  };
+
   return (
-    <div className="bg-background-alt border-b border-border">
-      <div className="mx-auto max-w-[1200px] px-6 py-4 flex items-center gap-2 sm:gap-3 flex-wrap">
-        <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] font-bold text-foreground-muted shrink-0">
-          <Sparkles className="h-3 w-3 text-primary" />
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger
+        className={cn(
+          "inline-flex items-center gap-1.5 h-7 rounded-full border px-2.5 text-[11px] font-semibold transition-colors",
+          activeDemoId
+            ? "border-primary bg-accent-soft/40 text-foreground"
+            : "border-border bg-background text-foreground-muted hover:text-foreground"
+        )}
+        aria-label="Switch persona"
+      >
+        <Sparkles className="h-3 w-3 text-primary" />
+        <span className="text-foreground-muted hidden sm:inline">
           Viewing for
         </span>
-        <button
-          onClick={clear}
-          className={cn(
-            "inline-flex items-center h-8 rounded-full border px-3 text-xs font-semibold transition-colors",
-            !activeDemoId
-              ? "border-primary bg-accent-soft/40 text-foreground"
-              : "border-border bg-background text-foreground-muted hover:text-foreground"
-          )}
+        <span className="text-foreground font-bold">{activeLabel}</span>
+        <ChevronDown className="h-3 w-3 text-foreground-muted" />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="end"
+          sideOffset={6}
+          className="z-40 w-72 rounded-xl border border-border bg-background shadow-lg p-1.5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
         >
-          Yourself
-        </button>
-        {DEMO_PERSONAS.map((p) => {
-          const active = activeDemoId === p.id;
-          return (
-            <button
-              key={p.id}
-              onClick={() => apply(p.persona, p.id)}
-              title={`${p.name} — ${p.oneLiner}`}
-              className={cn(
-                "inline-flex items-center h-8 rounded-full border px-3 text-xs font-semibold transition-colors",
-                active
-                  ? "border-primary bg-accent-soft/40 text-foreground"
-                  : "border-border bg-background text-foreground-muted hover:text-foreground"
-              )}
-            >
-              {p.name}
-            </button>
-          );
-        })}
-        {activeDemoId ? (
-          <button
-            onClick={clear}
-            aria-label="Clear demo persona"
-            className="ml-auto inline-flex items-center gap-1 h-8 rounded-md px-2 text-xs text-foreground-muted hover:text-foreground"
-          >
-            <XIcon className="h-3 w-3" /> Reset
-          </button>
+          <div className="px-2 pt-1.5 pb-1">
+            <p className="eyebrow !mb-0">Viewing for</p>
+            <p className="text-xs text-foreground-muted mt-1 leading-snug">
+              Switch personas to see how the directory re-sorts.
+            </p>
+          </div>
+
+          <div className="mt-1 space-y-0.5">
+            <Row
+              label="Yourself"
+              sublabel={
+                loadOwnPersona()
+                  ? "Restore your settings"
+                  : "Clear the persona"
+              }
+              active={!activeDemoId}
+              onClick={pickYourself}
+            />
+            <div className="border-t border-border my-1.5" />
+            {DEMO_PERSONAS.map((p) => (
+              <Row
+                key={p.id}
+                label={p.name}
+                sublabel={p.oneLiner}
+                active={activeDemoId === p.id}
+                onClick={() => pickDemo(p.id, p.persona)}
+              />
+            ))}
+          </div>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+function Row({
+  label,
+  sublabel,
+  active,
+  onClick,
+}: {
+  label: string;
+  sublabel: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "w-full text-left rounded-lg px-2.5 py-2 transition-colors",
+        active ? "bg-accent-soft/30" : "hover:bg-background-alt"
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-foreground leading-snug">
+            {label}
+          </p>
+          <p className="text-xs text-foreground-muted leading-snug">
+            {sublabel}
+          </p>
+        </div>
+        {active ? (
+          <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
         ) : null}
       </div>
-    </div>
+    </button>
   );
 }

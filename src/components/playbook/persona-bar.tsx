@@ -97,10 +97,21 @@ function loadPersonaFromStorage(): Persona | null {
   }
 }
 
-function savePersonaToStorage(p: Persona) {
+/** Mirror key for the user's OWN persona (separate from any active
+ *  demo persona). Persona-quick-pick on /resources reads this when
+ *  the user clicks "Yourself" to restore their last manually-set
+ *  persona instead of clearing entirely. We only write to this key
+ *  when the URL has no ?demo= param — i.e. when the user is genuinely
+ *  configuring themselves. */
+const STORAGE_KEY_OWN = "startup_state.persona.own";
+
+function savePersonaToStorage(p: Persona, isOwn: boolean) {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+    if (isOwn) {
+      window.localStorage.setItem(STORAGE_KEY_OWN, JSON.stringify(p));
+    }
     // Notify same-tab consumers (chat panel, anywhere else reading via
     // useGlobalPersona) to re-read so they don't lag the bar.
     window.dispatchEvent(new CustomEvent("persona-changed"));
@@ -131,8 +142,12 @@ export function PersonaBar() {
   // Hydrate from localStorage once on mount if URL has nothing
   React.useEffect(() => {
     if (hasUrlPersona) {
-      // URL wins — also save to LS so it persists
-      savePersonaToStorage(personaInUrl);
+      // URL wins — also save to LS so it persists. The .own mirror is
+      // only updated when the URL doesn't carry a demo persona ID
+      // (?demo=); demo previews shouldn't overwrite the user's real
+      // persona.
+      const isOwn = !searchParams.has("demo");
+      savePersonaToStorage(personaInUrl, isOwn);
       setHasFilled(true);
       setPersona(personaInUrl);
     } else {
@@ -140,7 +155,8 @@ export function PersonaBar() {
       if (stored) {
         setPersona(stored);
         setHasFilled(true);
-        // Reflect in URL so deep-links work
+        // Reflect in URL so deep-links work — and mirror to .own
+        // since this represents the user's own (non-demo) settings.
         const sp = new URLSearchParams(searchParams);
         const ppp = personaToParams(stored);
         for (const key of ["stage", "sector", "region", "goal", "revenue"]) sp.delete(key);
@@ -148,6 +164,11 @@ export function PersonaBar() {
         for (const [k, v] of ppp) {
           if (k === "community") sp.append(k, v);
           else sp.set(k, v);
+        }
+        try {
+          window.localStorage.setItem(STORAGE_KEY_OWN, JSON.stringify(stored));
+        } catch {
+          /* ignore */
         }
         router.replace(`${pathname}?${sp.toString()}`, { scroll: false });
       }
@@ -161,13 +182,17 @@ export function PersonaBar() {
     const next = paramsToPersona(searchParams);
     setPersona(next);
     setHasFilled(true);
-    savePersonaToStorage(next);
+    // Don't mirror demo personas into .own — preserve whatever the
+    // user manually had before switching to the demo.
+    savePersonaToStorage(next, !searchParams.has("demo"));
   }, [searchParams]);
 
   const commit = (next: Persona) => {
     setPersona(next);
     setHasFilled(true);
-    savePersonaToStorage(next);
+    // commit() is the user's manual save path. Always mirror into
+    // .own and clear ?demo= so we treat the new persona as theirs.
+    savePersonaToStorage(next, true);
     const sp = new URLSearchParams(searchParams);
     for (const key of ["stage", "sector", "region", "goal", "revenue", "demo"]) sp.delete(key);
     sp.delete("community");
@@ -186,6 +211,7 @@ export function PersonaBar() {
     setNlInput("");
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(STORAGE_KEY_OWN);
     }
     const sp = new URLSearchParams(searchParams);
     for (const key of ["stage", "sector", "region", "goal", "revenue", "demo"]) sp.delete(key);

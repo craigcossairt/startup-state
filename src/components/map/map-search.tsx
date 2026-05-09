@@ -95,7 +95,7 @@ export function MapSearch({ startups, onSelect }: Props) {
       </div>
 
       {open && matches.length > 0 && (
-        <ul className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-80 overflow-y-auto rounded-xl border border-border bg-background shadow-lg">
+        <ul className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-[60] max-h-80 overflow-y-auto rounded-xl border border-border bg-background shadow-2xl ring-1 ring-black/5">
           {matches.map((s, i) => (
             <li key={s.id}>
               <button

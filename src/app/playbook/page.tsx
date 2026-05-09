@@ -4,9 +4,7 @@
  * Header + persona bar + 4 stage cards. Each card links to the stage hub.
  * Returning visitors with progress see a "Resume where you left off" panel.
  */
-import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight } from "lucide-react";
 import { Nav } from "@/components/nav";
 import { PersonaBar } from "@/components/playbook/persona-bar";
 import { ResumeBanner } from "@/components/playbook/resume-banner";
@@ -97,14 +95,7 @@ export default async function PlaybookLandingPage() {
               Every step page is written specifically for your business —
               your sector, your community, your stage, your goal. Same
               canonical guidance GOEO has been writing for years; new
-              language, customized to your situation.{" "}
-              <Link
-                href="/admin"
-                className="text-primary inline-flex items-center gap-0.5 hover:underline"
-              >
-                Edit canonical content as a GOED staffer
-                <ArrowRight className="h-3 w-3" />
-              </Link>
+              language, customized to your situation.
             </p>
           </div>
         </section>

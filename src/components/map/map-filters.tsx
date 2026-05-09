@@ -181,7 +181,7 @@ export function MapFilters({
           }}
         />
         <Link
-          href="/map/add"
+          href="/startups/add"
           className="inline-flex items-center gap-1.5 h-8 rounded-full px-3 text-xs font-semibold bg-bright-green/20 text-bright-green hover:bg-bright-green/30 transition-colors"
         >
           <Plus className="h-3 w-3" />

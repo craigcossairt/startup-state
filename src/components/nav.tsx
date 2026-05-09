@@ -57,11 +57,11 @@ export function Nav({ children }: { children?: React.ReactNode }) {
           <NavLink href="/navigator" active={pathname.startsWith("/navigator")}>
             Navigator
           </NavLink>
-          <NavLink href="/map" active={pathname.startsWith("/map")}>
-            Map
+          <NavLink href="/startups" active={pathname.startsWith("/startups")}>
+            Startups
           </NavLink>
-          <NavLink href="/talent" active={pathname.startsWith("/talent")}>
-            Talent
+          <NavLink href="/careers" active={pathname.startsWith("/careers")}>
+            Careers
           </NavLink>
           <NavLink href="/news" active={pathname.startsWith("/news")}>
             News

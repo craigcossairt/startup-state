@@ -196,7 +196,7 @@ export default async function OutreachListPage({ params }: Props) {
                       <span />
                     )}
                     <Link
-                      href={`/map?startup=${s.id}`}
+                      href={`/startups?startup=${s.id}`}
                       className="inline-flex items-center gap-0.5 text-foreground-muted hover:text-primary"
                     >
                       Map

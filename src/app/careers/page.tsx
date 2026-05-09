@@ -158,7 +158,7 @@ function Card({ s }: { s: Startup }) {
           <span className="text-foreground-muted italic">No careers link yet.</span>
         )}
         <Link
-          href={`/map?startup=${s.id}`}
+          href={`/startups?startup=${s.id}`}
           className="inline-flex items-center gap-0.5 text-foreground-muted group-hover:text-primary transition-colors"
         >
           Map view

@@ -69,8 +69,8 @@ export function GlobalAskPanel() {
     pathname.startsWith("/auth");
 
   const isNavigator = pathname.startsWith("/navigator");
-  const isMap = pathname.startsWith("/map");
-  const isTalent = pathname.startsWith("/talent");
+  const isMap = pathname.startsWith("/startups");
+  const isTalent = pathname.startsWith("/careers");
 
   const persona: Persona = isNavigator
     ? paramsToPersona(searchParams)
@@ -155,9 +155,9 @@ export function GlobalAskPanel() {
 
   // Watch for applyMapFilters tool-call results from the assistant.
   // When one arrives that we haven't seen before, push the URL update
-  // so the live map applies it. Only fires when the user is on /map.
+  // so the live map applies it. Only fires when the user is on /startups.
   React.useEffect(() => {
-    if (!pathname.startsWith("/map")) return;
+    if (!pathname.startsWith("/startups")) return;
     for (const msg of messages) {
       for (const part of msg.parts) {
         // The tool-result part name in AI SDK v6 is `tool-<toolName>` with input
@@ -179,7 +179,7 @@ export function GlobalAskPanel() {
         for (const v of inp.stages ?? []) sp.append("stage", v);
         for (const v of inp.regions ?? []) sp.append("region", v);
         if (inp.hiringOnly) sp.set("hiring", "true");
-        router.replace(`/map?${sp.toString()}`, { scroll: false });
+        router.replace(`/startups?${sp.toString()}`, { scroll: false });
         setLastApplied(inp);
       }
     }

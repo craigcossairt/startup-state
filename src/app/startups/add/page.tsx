@@ -11,7 +11,7 @@ export default function AddListingPage() {
       <Nav />
       <main className="mx-auto max-w-2xl px-6 py-10 space-y-6">
         <Link
-          href="/map"
+          href="/startups"
           className="inline-flex items-center gap-1 text-sm text-foreground-muted hover:text-foreground"
         >
           <ArrowLeft className="h-3 w-3" />

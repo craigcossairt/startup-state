@@ -83,7 +83,6 @@ export function Footer() {
               className="h-20 w-auto"
             />
           </Link>
-          <div className="h-px w-32 bg-white/15" aria-hidden />
           <a
             href="https://business.utah.gov/"
             target="_blank"

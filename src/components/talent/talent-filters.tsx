@@ -34,10 +34,10 @@ export function TalentFilters({ activeSectors, activeRegions, shown, total }: Pr
       for (const v of all) next.append(key, v);
       next.append(key, value);
     }
-    router.replace(`/talent?${next.toString()}`, { scroll: false });
+    router.replace(`/careers?${next.toString()}`, { scroll: false });
   };
 
-  const clearAll = () => router.replace("/talent", { scroll: false });
+  const clearAll = () => router.replace("/careers", { scroll: false });
 
   const activeCount = activeSectors.length + activeRegions.length;
 

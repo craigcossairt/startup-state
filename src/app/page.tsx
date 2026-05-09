@@ -123,14 +123,14 @@ export default async function HomePage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="!bg-white/5 !border-white/20 !text-white hover:!bg-white/10">
-                <Link href="/map">
+                <Link href="/startups">
                   <MapIcon className="h-4 w-4" />
                   I&apos;m an investor
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="!bg-white/5 !border-white/20 !text-white hover:!bg-white/10">
-                <Link href="/talent">
+                <Link href="/careers">
                   <Users className="h-4 w-4" />
                   I&apos;m looking for work
                   <ArrowRight className="h-4 w-4" />

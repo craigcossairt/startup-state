@@ -77,7 +77,7 @@ export function NavigatorClient({ resources }: Props) {
     const sp = new URLSearchParams();
     if (persona.sector !== "Other") sp.set("sector", persona.sector);
     if (persona.region !== "Wasatch Front") sp.set("region", persona.region);
-    return `/map?${sp.toString()}`;
+    return `/startups?${sp.toString()}`;
   }, [persona]);
 
   return (

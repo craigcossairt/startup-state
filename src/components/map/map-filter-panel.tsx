@@ -117,7 +117,7 @@ export function MapFilterPanel({
             <span className="text-primary font-semibold">· searching</span>
           )}
           <Link
-            href="/map/add"
+            href="/startups/add"
             className="ml-auto inline-flex items-center gap-1 text-primary font-semibold hover:underline"
           >
             <Plus className="h-3 w-3" />

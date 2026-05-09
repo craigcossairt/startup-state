@@ -55,7 +55,7 @@ export function MapClient({ startups, photosByStartup, jobsByStartup }: Props) {
   const setFilters = React.useCallback(
     (next: MapFilterState) => {
       const sp = filtersToParams(next, searchParams);
-      router.replace(`/map?${sp.toString()}`, { scroll: false });
+      router.replace(`/startups?${sp.toString()}`, { scroll: false });
     },
     [router, searchParams]
   );
@@ -76,7 +76,7 @@ export function MapClient({ startups, photosByStartup, jobsByStartup }: Props) {
       const sp = new URLSearchParams(searchParams);
       if (id) sp.set("startup", id);
       else sp.delete("startup");
-      router.replace(`/map?${sp.toString()}`, { scroll: false });
+      router.replace(`/startups?${sp.toString()}`, { scroll: false });
     },
     [router, searchParams]
   );

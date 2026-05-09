@@ -41,20 +41,34 @@ function logoIconId(s: Startup): string {
 
 export function UtahMap({ startups, selectedId, onSelect }: Props) {
   const mapRef = React.useRef<MapRef | null>(null);
-  const [iconsLoaded, setIconsLoaded] = React.useState(0);
+  const [mapLoaded, setMapLoaded] = React.useState(false);
   const loadedIconsRef = React.useRef<Set<string>>(new Set());
+  // Bumping this state value forces the symbol layer to re-evaluate
+  // icon-image after we've registered new icons with the map.
+  const [, forceRepaint] = React.useReducer((n: number) => n + 1, 0);
 
   /**
    * Load each startup's favicon (Google Favicon API) into the Mapbox image
    * registry. Once loaded, the symbol layer can reference it via
-   * `icon-image`. Done lazily to avoid blocking the initial paint.
+   * `icon-image`. Done lazily after map's "load" event.
    */
   React.useEffect(() => {
+    if (!mapLoaded) return;
     const map = mapRef.current?.getMap();
     if (!map) return;
 
     let cancelled = false;
     async function loadIcons() {
+      // Use Mapbox's loadImage which goes through its own CORS-aware fetch
+      const loadImg = (url: string) =>
+        new Promise<ImageBitmap | HTMLImageElement | null>((resolve) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        });
+
       for (const s of startups) {
         if (cancelled) return;
         const id = logoIconId(s);
@@ -63,23 +77,16 @@ export function UtahMap({ startups, selectedId, onSelect }: Props) {
         if (!domain) continue;
 
         const url = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+        const img = await loadImg(url);
+        if (!img || cancelled) continue;
         try {
-          const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-            const i = new Image();
-            i.crossOrigin = "anonymous";
-            i.onload = () => resolve(i);
-            i.onerror = reject;
-            i.src = url;
-          });
-          if (cancelled) return;
           if (!map!.hasImage(id)) {
-            map!.addImage(id, img, { pixelRatio: 2 });
+            map!.addImage(id, img as HTMLImageElement, { pixelRatio: 2 });
           }
           loadedIconsRef.current.add(id);
-          // Trigger re-render so the symbol layer can pick up the new icon
-          setIconsLoaded((n) => n + 1);
+          forceRepaint();
         } catch {
-          // Ignore — circle fallback covers it
+          // ignore
         }
       }
     }
@@ -87,7 +94,7 @@ export function UtahMap({ startups, selectedId, onSelect }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [startups]);
+  }, [mapLoaded, startups]);
 
   // Convert startups into GeoJSON for the Mapbox cluster source
   const geojson = React.useMemo(
@@ -113,9 +120,7 @@ export function UtahMap({ startups, selectedId, onSelect }: Props) {
         };
       }),
     }),
-    // iconsLoaded ensures GeoJSON re-feeds when more icons are available
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [startups, selectedId, iconsLoaded]
+    [startups, selectedId]
   );
 
   // When selectedId changes from outside (e.g., URL deep link), fly to it.
@@ -185,6 +190,7 @@ export function UtahMap({ startups, selectedId, onSelect }: Props) {
       ]}
       onClick={handleClick}
       onLoad={() => {
+        setMapLoaded(true);
         // Pleasant introductory zoom: start statewide, then settle on the
         // Wasatch Front (where ~90% of startups are).
         setTimeout(() => {

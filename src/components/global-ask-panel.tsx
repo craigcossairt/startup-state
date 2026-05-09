@@ -55,7 +55,11 @@ export function GlobalAskPanel() {
   const [open, setOpen] = React.useState(false);
   const [resources, setResources] = React.useState<Resource[] | null>(null);
   const [startups, setStartups] = React.useState<Startup[] | null>(null);
-  const [footerVisible, setFooterVisible] = React.useState(false);
+  // Distance (px) the FAB should sit above the bottom of the viewport.
+  // When the footer is in view, this tracks the footer's top edge so the
+  // FAB docks just above it instead of sitting on top of footer content.
+  // Null = use the default Tailwind class (bottom-4 / sm:bottom-6).
+  const [dockBottom, setDockBottom] = React.useState<number | null>(null);
   const [input, setInput] = React.useState("");
   const [lastApplied, setLastApplied] = React.useState<FilterArgs | null>(null);
   const appliedToolCallIdsRef = React.useRef<Set<string>>(new Set());
@@ -81,17 +85,46 @@ export function GlobalAskPanel() {
     ? DEMO_PERSONAS.find((d) => d.id === demoId)?.name
     : undefined;
 
-  // Watch for the footer entering the viewport so the FAB lifts above it
+  // Track the footer's top edge as the user scrolls. When the footer is
+  // in viewport, the FAB docks just above it (16px gap) — works for any
+  // footer height. When the footer is below viewport, FAB stays at its
+  // default fixed position. Throttled with rAF.
   React.useEffect(() => {
     if (hideOn) return;
     const footer = document.querySelector("footer");
     if (!footer) return;
-    const obs = new IntersectionObserver(
-      (entries) => setFooterVisible(entries[0].isIntersecting),
-      { rootMargin: "0px 0px -40px 0px" }
-    );
-    obs.observe(footer);
-    return () => obs.disconnect();
+
+    const GAP = 16;
+    let raf = 0;
+
+    const update = () => {
+      const rect = footer.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (rect.top >= vh) {
+        // Footer fully below viewport — FAB at default
+        setDockBottom(null);
+      } else {
+        // Footer top has crossed into viewport — dock above its top edge.
+        // Clamp to viewport bounds so we never push the FAB off screen.
+        const desired = vh - rect.top + GAP;
+        const max = vh - 64; // never higher than 64px from top of viewport
+        setDockBottom(Math.max(GAP, Math.min(desired, max)));
+      }
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [pathname, hideOn]);
 
   // Fetch resources + startups on first open (cached for the session)
@@ -210,10 +243,8 @@ export function GlobalAskPanel() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className={
-          "fixed right-4 sm:right-6 z-30 inline-flex items-center gap-2 h-11 sm:h-12 rounded-full bg-midnight text-white pl-2.5 pr-4 sm:pl-3 sm:pr-5 shadow-lg hover:bg-onyx transition-all duration-300 group " +
-          (footerVisible ? "bottom-[19rem] sm:bottom-[16rem]" : "bottom-4 sm:bottom-6")
-        }
+        className="fixed right-4 sm:right-6 z-30 inline-flex items-center gap-2 h-11 sm:h-12 rounded-full bg-midnight text-white pl-2.5 pr-4 sm:pl-3 sm:pr-5 shadow-lg hover:bg-onyx transition-[bottom] duration-200 group bottom-4 sm:bottom-6"
+        style={dockBottom !== null ? { bottom: `${dockBottom}px` } : undefined}
         aria-label="Ask the Navigator"
       >
         <span className="grid h-7 w-7 place-items-center rounded-full bg-white">

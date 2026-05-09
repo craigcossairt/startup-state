@@ -275,7 +275,7 @@ export default function JourneyPage() {
                       {stage.intro}
                     </p>
                     <Link
-                      href={`/navigator?stage=${stageIfromIdToPersona(stage.id)}`}
+                      href={`/navigator?stage=${stageIdToPersona(stage.id)}`}
                       className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
                     >
                       See programs matched to this stage
@@ -321,7 +321,7 @@ export default function JourneyPage() {
   );
 }
 
-function stageIfromIdToPersona(id: string): string {
+function stageIdToPersona(id: string): string {
   switch (id) {
     case "thinking-of-starting":
       return "Idea";

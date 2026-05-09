@@ -39,9 +39,10 @@ async function getCounts() {
 
 const JOURNEY_STAGES = [
   {
-    id: "thinking",
+    id: "thinking-of-starting",
     title: "Thinking of starting",
     desc: "Validate the idea, learn the basics, find a community.",
+    steps: 2,
     persona: { stage: "Idea" as const, goal: "Just exploring" as const },
     icon: Lightbulb,
     accent: "#FFAD00",
@@ -50,6 +51,7 @@ const JOURNEY_STAGES = [
     id: "starting",
     title: "Starting my business",
     desc: "Form the entity, build the product, land first customers.",
+    steps: 9,
     persona: { stage: "Pre-revenue" as const, goal: "Get first customers" as const },
     icon: Rocket,
     accent: "#13DF81",
@@ -58,6 +60,7 @@ const JOURNEY_STAGES = [
     id: "growing",
     title: "Growing my business",
     desc: "Raise capital, hire, scale operations, expand.",
+    steps: 7,
     persona: { stage: "Scaling" as const, goal: "Find funding" as const },
     icon: TrendingUp,
     accent: "#00A24C",
@@ -66,6 +69,7 @@ const JOURNEY_STAGES = [
     id: "closing",
     title: "Closing or selling",
     desc: "Plan the exit, navigate tax and legal, find a buyer.",
+    steps: 1,
     persona: { stage: "Mature" as const, goal: "Just exploring" as const },
     icon: Trophy,
     accent: "#8E32F5",
@@ -159,24 +163,29 @@ export default async function HomePage() {
 
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {JOURNEY_STAGES.map((stage) => {
-                const sp = new URLSearchParams();
-                sp.set("stage", stage.persona.stage);
-                sp.set("goal", stage.persona.goal);
                 const Icon = stage.icon;
                 return (
                   <li key={stage.id}>
                     <Link
-                      href={`/navigator?${sp.toString()}`}
+                      href={`/journey#${stage.id}`}
                       className="group block h-full rounded-2xl border border-border bg-background p-6 transition-all hover:border-primary/40 hover:shadow-lg hover:-translate-y-0.5"
                     >
-                      <div
-                        className="h-10 w-10 rounded-lg grid place-items-center mb-5"
-                        style={{
-                          background: `${stage.accent}1f`,
-                          color: stage.accent,
-                        }}
-                      >
-                        <Icon className="h-5 w-5" />
+                      <div className="flex items-start justify-between mb-5">
+                        <div
+                          className="h-10 w-10 rounded-lg grid place-items-center"
+                          style={{
+                            background: `${stage.accent}1f`,
+                            color: stage.accent,
+                          }}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <span
+                          className="text-[10px] font-extrabold tabular-nums tracking-widest"
+                          style={{ color: stage.accent }}
+                        >
+                          {stage.steps} STEP{stage.steps === 1 ? "" : "S"}
+                        </span>
                       </div>
                       <h3 className="font-display font-extrabold text-xl tracking-tight mb-2">
                         {stage.title}
@@ -185,7 +194,7 @@ export default async function HomePage() {
                         {stage.desc}
                       </p>
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                        Recommended resources
+                        See the {stage.steps}-step playbook
                         <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </Link>

@@ -16,14 +16,16 @@ International investors evaluating Utah's ecosystem face a parallel problem: the
 
 ## What we built
 
-**One unified app — Startup State — with two interconnected products:**
+**One unified app — Startup State — with four interconnected products:**
 
-1. **The Navigator** — a single-screen smart form (5 questions, ~30 seconds) that surfaces a personalized list of state resources with **visible reasoning** ("Recommended because: Veteran + Manufacturing + Pre-revenue"). A grounded Claude assistant ("Ask the Navigator") answers follow-up questions citing only the resources surfaced.
-2. **The Map** — every tracked Utah startup as a sector-colored marker on a custom Mapbox dark-style basemap. Filter by sector, stage, region, revenue, or hiring status. Click a marker to open a full company sheet with a one-click claim CTA. The Navigator deep-links into a pre-filtered Map view via shared URL params.
+1. **The Journey** — GOEO's 19-step entrepreneur journey codified into four lifecycle bands (Thinking of starting → Starting → Growing → Closing). Every step deep-links to the canonical guidance on startup.utah.gov. Each band hands off to the Navigator with the matching stage prefilled.
+2. **The Navigator** — a single-screen smart form (6 questions, ~30 seconds) that surfaces a personalized list of state resources with **visible reasoning** ("Recommended because: Veteran + Manufacturing + Pre-revenue"). A grounded Claude assistant ("Ask the Navigator") with **tool use** can answer follow-ups *and* drive the map filters via natural language ("show me bio companies that are hiring" → URL updates → map re-filters).
+3. **The Map** — every tracked Utah startup as a sector-colored marker on a custom Mapbox dark-style basemap, with the company's logo baked into the dot. Filter by sector, stage, region, revenue, hiring status, or founding year. Click a marker for a full company sheet with photos, open roles auto-extracted from the careers URL, and a one-click claim CTA.
+4. **Talent + Swag** — a job-seeker channel filtered to companies actively hiring, plus a brand-faithful merch page that demonstrates GOEO's design language end-to-end.
 
-Plus the third leg the bounty required — **self-service profile claims**:
+Plus the bounty's required leg — **self-service profile claims**:
 - Magic-link verification scoped to the company's website domain (you must have an email at `@<company-website>` to claim).
-- An audit-log Postgres trigger records every edit (actor, timestamp, before/after JSON) — a tamper-evident paper trail for GOED.
+- An audit-log Postgres trigger records every edit (actor, timestamp, before/after JSON) — a tamper-evident paper trail for GOED, surfaced in `/admin`.
 
 ## Why it scores against the rubric
 
@@ -45,27 +47,34 @@ These are explicit in `CONTEXT.md` and `docs/adr/0001-supabase-as-data-layer.md`
 
 ## What we'd do next (if we win)
 
-- **AI re-tagging stretch goal**: ~$0.20 of Claude Sonnet to re-tag every resource's industries based on description content. Makes industry filtering accurate.
 - **Realtime hiring pulse**: when a startup toggles `is_hiring`, their marker pulses green for all viewers via Supabase Realtime — a literal "did you surprise us" demo moment.
-- **Photo galleries** in the claim flow via Supabase Storage.
-- **Light admin UI** for GOED to triage claim_requests (currently they'd use Supabase Studio).
+- **Investor outreach campaigns**: ship a sticky CTA + email-template generator so GOEO staff can drip the map link to international SWFs and family offices.
+- **Notifications layer**: founders subscribe to "new program in your stage" alerts — push hot resources without a homepage banner war.
 
 ## Architecture at a glance
 
 ```
-Next.js 16 App Router (Vercel)
+Next.js 16 App Router (Vercel, Fluid Compute)
  ├── /                — landing
- ├── /navigator       — smart form + Ask the Navigator slide-over (Claude Haiku 4.5)
- ├── /map             — Mapbox dark + sector markers + filters + slide-over
+ ├── /journey         — 19-step entrepreneur lifecycle (deep-links to startup.utah.gov)
+ ├── /navigator       — smart form + Ask the Navigator (Claude Haiku 4.5 + tool use)
+ ├── /map             — Mapbox dark + sector + logo markers + filters + slide-over
+ ├── /talent          — job-seeker view, hiring companies only
+ ├── /swag            — brand merch surface (design-system showcase)
  ├── /claim/[id]      — email-on-domain claim form
- ├── /claim/[id]/edit — owner-only profile editor
- └── /api/{chat,claim} + /auth/callback
+ ├── /claim/[id]/edit — owner-only profile editor (with photo upload)
+ ├── /admin           — claim queue + audit log (GOED staff)
+ └── /api/{chat,claim,startups,favicon} + /auth/callback
 
 Supabase Postgres
  ├── resources, startups (RLS: public read of published)
  ├── claim_requests (insert by anon, read own only)
  ├── startup_audit_log (service-role only; populated by trigger)
+ ├── startup_photos (path-based RLS — owner of startup_id only)
  └── auth.users (magic-link OTP)
+
+Supabase Storage
+ └── startup-photos/<startup_id>/...  — owner-write via auth.uid() RLS
 ```
 
 ## Local setup
@@ -85,6 +94,6 @@ Required env vars:
 
 ## Credits
 
-Built solo over ~14 hours by Craig Cossairt with [Claude Code](https://claude.ai/code) (Opus 4.7).
+Built solo by Craig Cossairt with [Claude Code](https://claude.ai/code) (Opus 4.7).
 Brand foundation from Claude Design's ingest of the existing Startup State design system.
 Resource and Map data provided by GOED.

@@ -311,14 +311,17 @@ function Card({
         <h3 className="font-display font-bold text-base leading-snug">
           {r.title}
         </h3>
-        {hasPersona && scored.score > 0 ? (
+        {/* Match-score badge — hidden per Round 13.5 feedback (visual
+            implied false precision when programs scored similarly).
+            Kept for restore in case we want to bring it back. */}
+        {/* {hasPersona && scored.score > 0 ? (
           <span
             className="shrink-0 mt-0.5 inline-flex items-center justify-center min-w-[1.75rem] h-7 px-1.5 rounded-full bg-accent-soft text-midnight text-[10px] font-extrabold tabular-nums"
             title={`Match score: ${scored.score.toFixed(1)}`}
           >
             {Math.min(99, Math.round(scored.score * 10))}
           </span>
-        ) : null}
+        ) : null} */}
       </header>
 
       {desc ? (

@@ -151,6 +151,7 @@ export default async function HomePage() {
             <div className="flex items-center gap-4">
               <Link href="/navigator" className="hover:text-foreground">Navigator</Link>
               <Link href="/map" className="hover:text-foreground">Map</Link>
+              <Link href="/admin" className="hover:text-foreground">GOED admin</Link>
               <a
                 href="https://startup.utah.gov"
                 target="_blank"

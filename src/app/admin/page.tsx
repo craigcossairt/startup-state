@@ -1,6 +1,7 @@
 import { Nav } from "@/components/nav";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
-import { ShieldCheck, FileSearch } from "lucide-react";
+import { ShieldCheck, FileSearch, Inbox } from "lucide-react";
+import { PendingSubmissions } from "@/components/admin/pending-submissions";
 
 export const dynamic = "force-dynamic";
 
@@ -25,10 +26,22 @@ type ClaimRow = {
   verified_at: string | null;
 };
 
+type PendingStartup = {
+  id: string;
+  name: string;
+  website: string | null;
+  description: string | null;
+  city: string | null;
+  region: string | null;
+  sector: string;
+  stage: string | null;
+  created_at: string;
+};
+
 async function fetchAdmin() {
   try {
     const supabase = createSupabaseServiceClient();
-    const [audits, claims, startups] = await Promise.all([
+    const [audits, claims, startups, pending] = await Promise.all([
       supabase
         .from("startup_audit_log")
         .select("*")
@@ -40,10 +53,19 @@ async function fetchAdmin() {
         .order("created_at", { ascending: false })
         .limit(50),
       supabase.from("startups").select("id, name"),
+      supabase
+        .from("startups")
+        .select(
+          "id, name, website, description, city, region, sector, stage, created_at"
+        )
+        .eq("status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(50),
     ]);
     return {
       audits: (audits.data ?? []) as AuditRow[],
       claims: (claims.data ?? []) as ClaimRow[],
+      pending: (pending.data ?? []) as PendingStartup[],
       startupName: new Map<string, string>(
         ((startups.data ?? []) as { id: string; name: string }[]).map((s) => [
           s.id,
@@ -56,6 +78,7 @@ async function fetchAdmin() {
     return {
       audits: [] as AuditRow[],
       claims: [] as ClaimRow[],
+      pending: [] as PendingStartup[],
       startupName: new Map<string, string>(),
       error: err instanceof Error ? err.message : "Unknown error",
     };
@@ -63,7 +86,7 @@ async function fetchAdmin() {
 }
 
 export default async function AdminPage() {
-  const { audits, claims, startupName, error } = await fetchAdmin();
+  const { audits, claims, pending, startupName, error } = await fetchAdmin();
 
   return (
     <>
@@ -90,6 +113,20 @@ export default async function AdminPage() {
             </p>
           </div>
         )}
+
+        {/* PENDING SUBMISSIONS */}
+        <section className="rounded-2xl border border-border bg-background p-6 space-y-4">
+          <header className="flex items-center gap-2">
+            <Inbox className="h-4 w-4 text-primary" />
+            <h2 className="font-display font-extrabold text-lg">
+              Pending submissions
+            </h2>
+            <span className="ml-auto text-xs text-foreground-muted">
+              {pending.length} awaiting review
+            </span>
+          </header>
+          <PendingSubmissions pending={pending} />
+        </section>
 
         {/* CLAIM QUEUE */}
         <section className="rounded-2xl border border-border bg-background p-6 space-y-4">

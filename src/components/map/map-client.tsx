@@ -27,9 +27,23 @@ const UtahMap = dynamic(() => import("./utah-map").then((m) => m.UtahMap), {
   ),
 });
 
-type Props = { startups: Startup[] };
+export type StartupPhotos = Record<
+  string,
+  { url: string; caption: string | null }[]
+>;
 
-export function MapClient({ startups }: Props) {
+export type StartupJobs = Record<
+  string,
+  { title: string; link: string | null }[]
+>;
+
+type Props = {
+  startups: Startup[];
+  photosByStartup: StartupPhotos;
+  jobsByStartup: StartupJobs;
+};
+
+export function MapClient({ startups, photosByStartup, jobsByStartup }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -78,7 +92,12 @@ export function MapClient({ startups }: Props) {
       />
       <div className="relative w-full" style={{ height: "calc(100vh - 7rem)" }}>
         <UtahMap startups={filtered} selectedId={selectedId} onSelect={select} />
-        <StartupSheet startup={selected} onClose={() => select(null)} />
+        <StartupSheet
+          startup={selected}
+          photos={selected ? photosByStartup[selected.id] ?? [] : []}
+          jobs={selected ? jobsByStartup[selected.id] ?? [] : []}
+          onClose={() => select(null)}
+        />
       </div>
     </>
   );

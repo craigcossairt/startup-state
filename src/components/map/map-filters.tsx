@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import * as Popover from "@radix-ui/react-popover";
-import { Briefcase, ChevronDown, Filter, X } from "lucide-react";
+import Link from "next/link";
+import { Briefcase, ChevronDown, Filter, Plus, X } from "lucide-react";
 import {
   ALL_REGIONS,
   ALL_REVENUES,
@@ -150,8 +151,17 @@ export function MapFilters({ state, onChange, total, shown }: MapFiltersProps) {
         </button>
       )}
 
-      <div className="ml-auto text-xs tabular-nums text-white/70">
-        <span className="font-semibold text-white">{shown}</span> of {total} startups
+      <div className="ml-auto flex items-center gap-2.5">
+        <Link
+          href="/map/add"
+          className="inline-flex items-center gap-1.5 h-8 rounded-full px-3 text-xs font-semibold bg-bright-green/20 text-bright-green hover:bg-bright-green/30 transition-colors"
+        >
+          <Plus className="h-3 w-3" />
+          Add your startup
+        </Link>
+        <div className="text-xs tabular-nums text-white/70 hidden sm:block">
+          <span className="font-semibold text-white">{shown}</span> of {total}
+        </div>
       </div>
     </div>
   );

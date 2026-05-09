@@ -21,12 +21,22 @@ import {
 } from "@/lib/startup";
 import Link from "next/link";
 
+type Photo = { url: string; caption: string | null };
+type Job = { title: string; link: string | null };
+
 type Props = {
   startup: Startup | null;
+  photos?: Photo[];
+  jobs?: Job[];
   onClose: () => void;
 };
 
-export function StartupSheet({ startup, onClose }: Props) {
+export function StartupSheet({
+  startup,
+  photos = [],
+  jobs = [],
+  onClose,
+}: Props) {
   return (
     <Dialog.Root
       open={!!startup}
@@ -38,14 +48,26 @@ export function StartupSheet({ startup, onClose }: Props) {
           className="fixed right-0 top-0 z-40 h-full w-full sm:max-w-md bg-background shadow-2xl border-l border-border data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right"
           onInteractOutside={(e) => e.preventDefault()}
         >
-          {startup && <Body startup={startup} onClose={onClose} />}
+          {startup && (
+            <Body startup={startup} photos={photos} jobs={jobs} onClose={onClose} />
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
 
-function Body({ startup, onClose }: { startup: Startup; onClose: () => void }) {
+function Body({
+  startup,
+  photos,
+  jobs,
+  onClose,
+}: {
+  startup: Startup;
+  photos: Photo[];
+  jobs: Job[];
+  onClose: () => void;
+}) {
   const websiteUrl = startup.website
     ? startup.website.startsWith("http")
       ? startup.website
@@ -139,6 +161,23 @@ function Body({ startup, onClose }: { startup: Startup; onClose: () => void }) {
 
       {/* BODY */}
       <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+        {photos.length > 0 && (
+          <div className="-mx-6 -mt-5 mb-1">
+            <div className="flex gap-1 overflow-x-auto px-6 pb-2 snap-x snap-mandatory">
+              {photos.map((photo, i) => (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  key={i}
+                  src={photo.url}
+                  alt={photo.caption ?? ""}
+                  className="snap-start h-44 w-auto rounded-md object-cover bg-background-alt shrink-0"
+                  loading={i === 0 ? "eager" : "lazy"}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
         {startup.description && (
           <p className="text-sm leading-relaxed text-foreground">
             {startup.description}
@@ -166,6 +205,34 @@ function Body({ startup, onClose }: { startup: Startup; onClose: () => void }) {
             <Stat label="Region" value={startup.region ?? "—"} />
           </dl>
         </Section>
+
+        {jobs.length > 0 && (
+          <Section label={`Open roles (${jobs.length})`}>
+            <ul className="space-y-1.5">
+              {jobs.map((j, i) => (
+                <li key={i}>
+                  {j.link ? (
+                    <a
+                      href={j.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block px-3 py-2 rounded-md border border-border hover:border-primary/40 hover:bg-background-alt transition-colors"
+                    >
+                      <span className="text-sm font-semibold text-foreground">{j.title}</span>
+                      <span className="block text-[11px] text-foreground-muted truncate">
+                        {j.link}
+                      </span>
+                    </a>
+                  ) : (
+                    <div className="px-3 py-2 rounded-md border border-border">
+                      <span className="text-sm font-semibold">{j.title}</span>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
 
         <Section label="Links">
           <div className="space-y-2">

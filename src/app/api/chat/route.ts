@@ -25,8 +25,8 @@ const PersonaContextSchema = z.object({
 const ResourceSnippetSchema = z.object({
   title: z.string(),
   description: z.string().nullable(),
-  topics: z.array(z.string()),
-  communities: z.array(z.string()),
+  topics: z.array(z.string()).nullable().default([]),
+  communities: z.array(z.string()).nullable().default([]),
   link: z.string().nullable(),
 });
 
@@ -44,7 +44,7 @@ const StartupSnippetSchema = z.object({
 const BodySchema = z.object({
   messages: z.array(z.any()),
   persona: PersonaContextSchema,
-  resources: z.array(ResourceSnippetSchema).max(40).optional().default([]),
+  resources: z.array(ResourceSnippetSchema).max(80).optional().default([]),
   startups: z.array(StartupSnippetSchema).max(300).optional().default([]),
 });
 
@@ -100,10 +100,9 @@ ${persona.demoName ? `- Demo persona: ${persona.demoName}` : ""}
 # Resources currently surfaced
 
 ${resources
-  .slice(0, 25)
   .map(
     (r, i) =>
-      `${i + 1}. **${r.title}** — ${r.description?.slice(0, 200) ?? "No description."}\n   Topics: ${r.topics.join(", ") || "—"} · Communities: ${r.communities.join(", ") || "Any"}`
+      `${i + 1}. **${r.title}** — ${r.description?.slice(0, 200) ?? "No description."}\n   Topics: ${(r.topics ?? []).join(", ") || "—"} · Communities: ${(r.communities ?? []).join(", ") || "Any"}`
   )
   .join("\n\n")}
 
@@ -111,6 +110,10 @@ ${resources
 - Be concise. Prefer short paragraphs over bullet trees.
 - When you call \`applyMapFilters\`, also tell the user what you applied in plain English ("I filtered the map to Bio/Medical companies in the Wasatch Front.").
 - When you cite a specific resource, name it in **bold** the first time. Never invent programs not on this list.
+
+# Confidence about the resource list
+- The "Resources currently surfaced" section above is the user's PERSONA-SORTED top of GOEO's full Utah resource catalog. If the user asks about programs for a specific community (Student / Veteran / Woman-owned / Multicultural / New American / Rural), you have programs tagged to that community right above. NAME them. Don't say "I don't have a specific list" — you do.
+- Example: if asked "Are there programs for student founders?", read the Communities tags in the list and name every Student-tagged program (BYU Rollins, iHub, SLCC The Mill, Lassonde, etc.). Bold the first mention of each.
 
 # Critical proactive behavior
 - If the user describes their business in a sentence ("I built a dating app and I'm getting ready to launch", "I'm a veteran starting a custom-fab shop in Ogden"), they want a recommendation. Briefly acknowledge what you heard, then CALL \`suggestNextStep\`. The UI renders your tool result as a "Take me there" button — your job is to set up *why* this step is right for them in one or two sentences before/after the call.

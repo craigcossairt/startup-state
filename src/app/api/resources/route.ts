@@ -9,7 +9,7 @@ export async function GET() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("resources")
-    .select("id, title, description, communities, topics, link")
+    .select("id, external_id, title, description, communities, topics, industries, locations, link, email")
     .order("title");
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

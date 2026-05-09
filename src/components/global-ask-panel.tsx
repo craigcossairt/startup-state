@@ -2,11 +2,14 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import * as Dialog from "@radix-ui/react-dialog";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Send, X, Loader2, ArrowRight } from "lucide-react";
+import { useGlobalPersona, dispatchPersonaChanged } from "@/lib/use-global-persona";
+import { matchResources, type Resource as MatchableResource } from "@/lib/matching";
 import { Button } from "@/components/ui/button";
 import {
   EMPTY_PERSONA,
@@ -15,14 +18,9 @@ import {
   type Persona,
 } from "@/lib/persona";
 
-type Resource = {
-  id: number;
-  title: string;
-  description: string | null;
-  topics: string[];
-  communities: string[];
-  link: string | null;
-};
+// Re-export the matcher's Resource shape so we can pipe these straight
+// into matchResources(persona, resources) for persona-aware sorting.
+type Resource = MatchableResource;
 
 type Startup = {
   id: string;
@@ -76,9 +74,11 @@ export function GlobalAskPanel() {
   const isMap = pathname.startsWith("/startups");
   const isTalent = pathname.startsWith("/careers");
 
-  const persona: Persona = isPlaybook
-    ? paramsToPersona(searchParams)
-    : EMPTY_PERSONA;
+  // The user's persona is GLOBAL — set once on /playbook, applies
+  // everywhere. URL-first, localStorage-fallback so nav-links that
+  // drop search params don't visibly drop the persona and trigger a
+  // spurious "Persona updated:" banner in the chat thread.
+  const persona = useGlobalPersona(searchParams);
 
   const demoId = searchParams.get("demo");
   const demoName = demoId
@@ -152,13 +152,17 @@ export function GlobalAskPanel() {
     }
   }, [open, resources, startups]);
 
-  // Top 25 resources to ground the assistant — for /navigator we'd ideally
-  // pass the filtered set, but globally we just send the full resource list
-  // (truncated to keep the prompt under control).
+  // Top resources to ground the assistant. Sort by persona match
+  // (NOT alphabetical) so community-tagged programs surface for
+  // questions like "are there programs for student founders?" — the
+  // 18 Student-tagged programs would otherwise miss the alphabetical
+  // top 25, leaving the chat blind to them.
   const topResources = React.useMemo(() => {
     if (!resources) return [];
-    return resources.slice(0, 25);
-  }, [resources]);
+    return matchResources(persona, resources)
+      .slice(0, 60)
+      .map((s) => s.resource);
+  }, [resources, persona]);
 
   const transport = React.useMemo(
     () =>
@@ -317,6 +321,7 @@ export function GlobalAskPanel() {
               "startup_state.persona",
               JSON.stringify(merged)
             );
+            dispatchPersonaChanged();
           } catch {
             /* localStorage may be disabled */
           }
@@ -553,14 +558,18 @@ function StepNavChip({ href, why }: { href: string; why?: string }) {
   const qs = sp.toString();
   const target = qs ? `${href}?${qs}` : href;
   return (
-    <a
+    // CRITICAL: <Link> keeps the chat thread alive across navigation.
+    // <a> triggered a full page reload, unmounting the GlobalAskPanel
+    // (which lives in the root layout) and wiping all messages —
+    // user reported "chat history erased" after clicking this chip.
+    <Link
       href={target}
       className="inline-flex items-center gap-1.5 h-9 rounded-md bg-primary px-3.5 text-xs font-semibold text-white hover:bg-primary/90 transition-colors"
       title={why}
     >
       Take me there
       <ArrowRight className="h-3 w-3" />
-    </a>
+    </Link>
   );
 }
 

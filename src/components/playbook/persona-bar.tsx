@@ -93,6 +93,9 @@ function savePersonaToStorage(p: Persona) {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+    // Notify same-tab consumers (chat panel, anywhere else reading via
+    // useGlobalPersona) to re-read so they don't lag the bar.
+    window.dispatchEvent(new CustomEvent("persona-changed"));
   } catch {
     /* quota or disabled */
   }

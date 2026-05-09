@@ -59,6 +59,12 @@ const ITEMS: Item[] = [
     caption: "Embroidered Vibrant Green mark on midnight cotton.",
     tag: "Apparel",
   },
+  {
+    src: "/brand/swag/trucker-hat.webp",
+    title: "Trucker hat",
+    caption: "Forest green crown · embroidered mark on the front panel.",
+    tag: "Apparel",
+  },
 ];
 
 export default function SwagPage() {

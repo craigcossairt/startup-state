@@ -68,17 +68,22 @@ export function Footer() {
 
       {/* Main band — 3-column grid that re-centers cleanly */}
       <div className="mx-auto max-w-[1200px] px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
-        {/* Logos column */}
-        <div className="space-y-5">
-          <Link href="/" aria-label="Startup State home" className="inline-block">
+        {/* Logos column — stacked: Startup State (top), divider, GOEO (bottom) */}
+        <div className="space-y-4">
+          <Link
+            href="/"
+            aria-label="Startup State home"
+            className="inline-block hover:opacity-90 transition-opacity"
+          >
             <Image
-              src="/brand/ss-horiz-white.png"
+              src="/brand/ss-stacked-white.png"
               alt="Startup State"
-              width={210}
-              height={56}
-              className="h-10 w-auto"
+              width={170}
+              height={120}
+              className="h-20 w-auto"
             />
           </Link>
+          <div className="h-px w-32 bg-white/15" aria-hidden />
           <a
             href="https://business.utah.gov/"
             target="_blank"
@@ -89,7 +94,7 @@ export function Footer() {
             <Image
               src="/brand/goeo-only-white.png"
               alt="Governor's Office of Economic Opportunity"
-              width={250}
+              width={240}
               height={56}
               className="h-10 w-auto"
             />

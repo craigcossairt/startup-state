@@ -7,54 +7,51 @@ type Item = {
   src: string;
   title: string;
   caption: string;
-  /** Hex bg color for the product card behind the image */
-  bg: string;
-  /** Tag line displayed under the product */
   tag: string;
 };
 
 const ITEMS: Item[] = [
   {
-    src: "/brand/swag/tee.webp",
-    title: "Tee",
-    caption: "Heather grey · screen-printed mark over Mulish wordmark.",
-    bg: "linear-gradient(180deg,#E4E5E7 0%,#D3D4D9 100%)",
-    tag: "Apparel",
-  },
-  {
-    src: "/brand/swag/polo.webp",
-    title: "Polo",
-    caption: "Embroidered Vibrant Green mark on midnight cotton.",
-    bg: "linear-gradient(180deg,#0A192E 0%,#091322 100%)",
-    tag: "Apparel",
+    src: "/brand/swag/stickers.webp",
+    title: "Sticker pack",
+    caption: "Six designs. Vinyl die-cuts. \"Start something here.\"",
+    tag: "Stickers",
   },
   {
     src: "/brand/swag/backpack.webp",
     title: "Cotopaxi backpack",
     caption: "Co-branded Cotopaxi 25L. Embroidered front pocket.",
-    bg: "linear-gradient(180deg,#3a4d3e 0%,#2a3b2e 100%)",
     tag: "Bags",
+  },
+  {
+    src: "/brand/swag/polo.webp",
+    title: "Polo",
+    caption: "Embroidered Vibrant Green mark on midnight cotton.",
+    tag: "Apparel",
+  },
+  {
+    src: "/brand/swag/mug.webp",
+    title: "Camp mug",
+    caption: "Green enamel mug with the Small Icon brand pattern.",
+    tag: "Drinkware",
   },
   {
     src: "/brand/swag/tumbler-black.webp",
     title: "Insulated tumbler",
     caption: "30oz handle tumbler. Screen-print stack.",
-    bg: "linear-gradient(180deg,#171717 0%,#0a0a0a 100%)",
     tag: "Drinkware",
   },
   {
     src: "/brand/swag/tumbler-white.webp",
     title: "Insulated tumbler · white",
     caption: "Snow-white edition. Color-print mark.",
-    bg: "linear-gradient(180deg,#F6F7F8 0%,#E4E5E7 100%)",
     tag: "Drinkware",
   },
   {
-    src: "/brand/swag/stickers.webp",
-    title: "Sticker pack",
-    caption: "Six designs. Vinyl die-cuts. \"Start something here.\"",
-    bg: "linear-gradient(180deg,#A3F0AE 0%,#13DF81 100%)",
-    tag: "Stickers",
+    src: "/brand/swag/tee.webp",
+    title: "Tee",
+    caption: "Heather grey · screen-printed mark over Mulish wordmark.",
+    tag: "Apparel",
   },
 ];
 
@@ -82,20 +79,15 @@ export default function SwagPage() {
               <span className="serif-italic text-primary">earning.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-foreground-muted leading-relaxed">
-              The Startup State brand at human scale. Tees, polos, packs,
-              tumblers, and stickers founders can wear into a meeting,
-              demo day, or a customer&apos;s office. Limited runs ship from GOEO.
+              The Startup State brand at human scale. Stickers, packs, polos,
+              mugs, and tees founders can wear into a meeting, demo day, or a
+              customer&apos;s office. Designed against pages 29-32 of the brand
+              book; produced on demand for GOEO partners.
             </p>
-            <div className="mt-10 inline-flex items-center gap-3 rounded-full border border-border bg-background px-4 py-2.5 text-sm">
-              <span className="font-bold text-foreground">Coming soon</span>
-              <span className="opacity-60">
-                · designs based on pages 29-32 of the Startup State brand book
-              </span>
-            </div>
           </div>
         </section>
 
-        {/* PRODUCT GRID */}
+        {/* PRODUCT GRID — flat backgrounds, single bg color */}
         <section className="bg-background border-y border-border">
           <div className="mx-auto max-w-[1200px] px-6 py-20">
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -104,10 +96,7 @@ export default function SwagPage() {
                   key={it.src}
                   className="group rounded-2xl overflow-hidden border border-border bg-background hover:border-primary/40 hover:shadow-md transition-all"
                 >
-                  <div
-                    className="relative aspect-[5/4] overflow-hidden"
-                    style={{ background: it.bg }}
-                  >
+                  <div className="relative aspect-[5/4] overflow-hidden bg-background-alt">
                     <Image
                       src={it.src}
                       alt={it.title}

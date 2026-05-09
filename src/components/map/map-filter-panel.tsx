@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Briefcase, Filter, Plus, Search, X } from "lucide-react";
+import { Briefcase, ChevronDown, Filter, Plus, Search, X } from "lucide-react";
 import {
   ALL_REGIONS,
   ALL_REVENUES,
@@ -57,6 +57,7 @@ export function MapFilterPanel({
   onSelectStartup,
 }: MapFilterPanelProps) {
   const [query, setQuery] = React.useState("");
+  const [filtersOpen, setFiltersOpen] = React.useState(true);
 
   const update = (next: Partial<MapFilterState>) =>
     onChange({ ...state, ...next });
@@ -125,21 +126,37 @@ export function MapFilterPanel({
         </div>
       </header>
 
-      {/* FILTER CHIPS */}
-      <div className="px-5 py-3 border-b border-border space-y-2.5">
-        <div className="flex items-center gap-2 text-[10px] font-bold tracking-wider uppercase text-foreground-muted">
+      {/* FILTER CHIPS — collapsible */}
+      <div className="border-b border-border">
+        <button
+          onClick={() => setFiltersOpen((v) => !v)}
+          className="w-full flex items-center gap-2 px-5 py-3 text-[10px] font-bold tracking-wider uppercase text-foreground-muted hover:text-foreground transition-colors"
+          aria-expanded={filtersOpen}
+        >
           <Filter className="h-3 w-3" />
-          Filter
+          <span>Filter</span>
+          {activeCount > 0 && (
+            <span className="normal-case font-semibold text-primary text-[11px]">
+              · {activeCount} active
+            </span>
+          )}
+          <ChevronDown
+            className={`ml-auto h-3.5 w-3.5 transition-transform ${
+              filtersOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+        {filtersOpen && (
+        <div className="px-5 pb-3 space-y-2.5">
           {activeCount > 0 && (
             <button
               onClick={() => onChange(EMPTY_FILTERS())}
-              className="ml-auto inline-flex items-center gap-0.5 normal-case font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-primary hover:underline"
             >
               <X className="h-3 w-3" />
-              Clear
+              Clear all filters
             </button>
           )}
-        </div>
 
         <FilterRow label="Sector">
           {ALL_SECTORS.map((s) => (
@@ -202,6 +219,8 @@ export function MapFilterPanel({
           <Briefcase className="h-3 w-3" />
           Currently hiring only
         </button>
+        </div>
+        )}
       </div>
 
       {/* SAVED-SEARCH CTA */}

@@ -36,25 +36,15 @@ export function GlobalAskPanel() {
   const [open, setOpen] = React.useState(false);
   const [resources, setResources] = React.useState<Resource[] | null>(null);
   const [footerVisible, setFooterVisible] = React.useState(false);
+  const [input, setInput] = React.useState("");
 
-  // Watch for the footer entering the viewport so the FAB lifts above it
-  React.useEffect(() => {
-    const footer = document.querySelector("footer");
-    if (!footer) return;
-    const obs = new IntersectionObserver(
-      (entries) => setFooterVisible(entries[0].isIntersecting),
-      { rootMargin: "0px 0px -40px 0px" }
-    );
-    obs.observe(footer);
-    return () => obs.disconnect();
-  }, [pathname]);
-
-  // Hide on the claim flow + admin (out of scope for the public assistant)
+  // Hide on the claim flow + admin (out of scope for the public assistant).
+  // IMPORTANT: this is computed before any conditional hook calls but
+  // returned AFTER all hooks have been declared, to keep call order stable.
   const hideOn =
     pathname.startsWith("/claim") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/auth");
-  if (hideOn) return null;
 
   const isNavigator = pathname.startsWith("/navigator");
   const isMap = pathname.startsWith("/map");
@@ -68,6 +58,19 @@ export function GlobalAskPanel() {
   const demoName = demoId
     ? DEMO_PERSONAS.find((d) => d.id === demoId)?.name
     : undefined;
+
+  // Watch for the footer entering the viewport so the FAB lifts above it
+  React.useEffect(() => {
+    if (hideOn) return;
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+    const obs = new IntersectionObserver(
+      (entries) => setFooterVisible(entries[0].isIntersecting),
+      { rootMargin: "0px 0px -40px 0px" }
+    );
+    obs.observe(footer);
+    return () => obs.disconnect();
+  }, [pathname, hideOn]);
 
   // Fetch resources on first open (cached for the session)
   React.useEffect(() => {
@@ -109,8 +112,6 @@ export function GlobalAskPanel() {
   );
 
   const { messages, sendMessage, status, error } = useChat({ transport });
-
-  const [input, setInput] = React.useState("");
   const submit = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!input.trim() || status === "streaming") return;
@@ -129,6 +130,9 @@ export function GlobalAskPanel() {
       : isTalent
       ? "Ask about hiring companies"
       : "Ask the Navigator";
+
+  // Now that all hooks have run, we can safely short-circuit.
+  if (hideOn) return null;
 
   return (
     <>

@@ -46,6 +46,34 @@ type InferResult = {
 
 const STORAGE_KEY = "startup_state.persona";
 
+/**
+ * Build a natural-sounding self-description from a Persona, used as the
+ * seed message when the user submits the persona via the Refine form
+ * (without typing into the NL input). The chat assistant treats this
+ * the same as if the user had typed it themselves and replies with
+ * suggestNextStep + a "Take me there" chip.
+ */
+function personaIntro(p: Persona): string {
+  const stageWord = (
+    {
+      Thinking: "thinking about starting",
+      Starting: "starting",
+      Growing: "growing",
+      Closing: "closing or selling",
+    } as const
+  )[p.stage];
+  const community =
+    p.communities.length > 0
+      ? p.communities.map((c) => c.toLowerCase()).join(", ") + " "
+      : "";
+  const goal =
+    p.goal === "Just exploring"
+      ? "I'm just exploring my options."
+      : `My main goal right now is to ${p.goal.toLowerCase()}.`;
+  const stageLine = `I'm a ${community}${p.sector.toLowerCase()} founder ${stageWord} a business in ${p.region}.`;
+  return `${stageLine} ${goal} Where should I start?`;
+}
+
 function loadPersonaFromStorage(): Persona | null {
   if (typeof window === "undefined") return null;
   try {
@@ -280,6 +308,17 @@ export function PersonaBar() {
               onCommit={(p) => {
                 commit(p);
                 setOpen(false);
+                // Open the Navigator chat with a synthesized intro so
+                // the form-only path (user clicked "Open form" instead
+                // of using the NL input) lands in the same chat-driven
+                // flow as the NL path. Round 11: "Apply isn't opening
+                // the Navigator." This is the form-side fix.
+                const seed = personaIntro(p);
+                window.dispatchEvent(
+                  new CustomEvent("playbook-ask-with-seed", {
+                    detail: { text: seed },
+                  })
+                );
               }}
               onCancel={() => setOpen(false)}
             />
@@ -632,7 +671,7 @@ function PersonaForm({
           <select
             onChange={(e) => e.target.value && applyDemo(e.target.value)}
             defaultValue=""
-            className="rounded-md border border-border bg-background px-2 h-7 text-xs"
+            className="styled-select rounded-md border border-border bg-background pl-2 h-7 text-xs"
           >
             <option value="" disabled>
               Choose…
@@ -660,7 +699,7 @@ function PersonaForm({
           <select
             value={draft.sector}
             onChange={(e) => setDraft({ ...draft, sector: e.target.value as Sector })}
-            className="w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
+            className="styled-select w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
           >
             {SECTORS.map((s) => (
               <option key={s} value={s}>
@@ -673,7 +712,7 @@ function PersonaForm({
           <select
             value={draft.region}
             onChange={(e) => setDraft({ ...draft, region: e.target.value as Region })}
-            className="w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
+            className="styled-select w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
           >
             {REGIONS.map((r) => (
               <option key={r} value={r}>
@@ -708,7 +747,7 @@ function PersonaForm({
           <select
             value={draft.goal}
             onChange={(e) => setDraft({ ...draft, goal: e.target.value as Goal })}
-            className="w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
+            className="styled-select w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
           >
             {GOALS.map((g) => (
               <option key={g} value={g}>
@@ -721,7 +760,7 @@ function PersonaForm({
           <select
             value={draft.revenue}
             onChange={(e) => setDraft({ ...draft, revenue: e.target.value as Revenue })}
-            className="w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
+            className="styled-select w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
           >
             {REVENUES.map((r) => (
               <option key={r} value={r}>

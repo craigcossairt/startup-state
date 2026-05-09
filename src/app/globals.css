@@ -159,24 +159,76 @@ html, body {
   color: var(--foreground-muted);
 }
 
-/* Persona-bar NL-input "breathing" glow — pulls focus on first visit so
-   founders notice the personalize affordance. Calmed (longer cycle, low
-   amplitude) so it reads as a gentle nudge, not anxiety. */
+/* Custom-styled native <select>. Avoids depending on a Radix/headless
+   wrapper; works everywhere. Replaces the default OS chevron with a
+   brand-tinted SVG and matches our other form inputs in height + radius. */
+.styled-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23415063' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  padding-right: 2rem !important;
+  cursor: pointer;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.styled-select:hover { border-color: rgba(0, 0, 0, 0.25); }
+.styled-select:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 162, 76, 0.15);
+}
+.styled-select::-ms-expand { display: none; }
+
+/* Suppress the browser's native search-input clear button on
+   <input type="search"> elements — we render our own X icon and
+   the duplicate looks broken. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+input[type="search"]::-ms-clear {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Persona-bar NL-input "breathing" indicator — animates the input's
+   own border + a subtle background tint so the glow has internal room
+   to render and never clips the adjacent logo or button. */
 @keyframes persona-bar-breathe {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(0, 162, 76, 0);
+    border-color: rgba(0, 162, 76, 0.35);
+    background-color: rgba(0, 162, 76, 0);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(0, 162, 76, 0.18);
+    border-color: rgba(0, 162, 76, 0.65);
+    background-color: rgba(0, 162, 76, 0.06);
   }
 }
 .persona-bar-breathing {
+  border: 1px solid rgba(0, 162, 76, 0.35);
+  border-radius: 9999px;
+  padding-left: 0.875rem;
+  padding-right: 0.5rem;
   animation: persona-bar-breathe 3.4s ease-in-out infinite;
 }
-/* Stop animating while user is interacting with the input */
+/* Stop animating while user is interacting with the input AND
+   suppress the universal focus outline so we don't show two rings. */
 .persona-bar-breathing:focus-within {
   animation: none;
-  box-shadow: 0 0 0 3px rgba(0, 162, 76, 0.2);
+  border-color: var(--primary);
+  background-color: rgba(0, 162, 76, 0.05);
+  outline: none;
+}
+.persona-bar-breathing:focus-within input:focus-visible,
+.persona-bar-breathing input {
+  outline: none;
 }
 
 /* Map marker pulse animation (used by the realtime stretch) */

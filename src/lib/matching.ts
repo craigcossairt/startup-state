@@ -92,7 +92,18 @@ export function matchResources(
   );
   const personaCounties = new Set(REGION_TO_COUNTIES[persona.region] ?? []);
 
-  const scored = resources.map<ScoredResource>((r) => {
+  const scored = resources.map<ScoredResource>((rawR) => {
+    // Defensive defaults: jsonb columns in Supabase can be NULL on a row,
+    // and the typed Resource interface declares them as string[] but
+    // runtime data can violate that. Round 11 hit this on the new step
+    // pages where matchResources runs on every visit.
+    const r: Resource = {
+      ...rawR,
+      topics: rawR.topics ?? [],
+      communities: rawR.communities ?? [],
+      industries: rawR.industries ?? [],
+      locations: rawR.locations ?? [],
+    };
     const reasons: Reason[] = [];
     let score = 0;
 

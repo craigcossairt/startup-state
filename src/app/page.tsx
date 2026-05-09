@@ -15,7 +15,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Nav } from "@/components/nav";
 import { WelcomeBack } from "@/components/welcome-back";
-import { DEMO_PERSONAS, personaToParams } from "@/lib/persona";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -147,19 +146,37 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* FOUNDER JOURNEY (W2) =============================== */}
+        {/* WHERE ARE YOU IN THE JOURNEY ============================ */}
         <section className="border-y border-border">
           <div className="mx-auto max-w-[1200px] px-6 py-20">
-            <div className="max-w-3xl mb-12">
+            <div className="max-w-3xl mb-10">
               <p className="eyebrow !mb-2">Where are you in the journey?</p>
               <h2 className="h-display text-4xl sm:text-5xl">
                 Resources for every stage of building a Utah company.
               </h2>
               <p className="mt-3 text-foreground-muted">
-                The state organizes its support around four lifecycle moments. Start
-                from yours.
+                The state organizes its support around four lifecycle moments.
+                Pick yours below — or describe your business and we&apos;ll send
+                you to the right step.
               </p>
             </div>
+
+            {/* Personalize entry point — the same NL flow that lives on
+                /playbook, surfaced one click closer to the visitor. */}
+            <Link
+              href="/playbook"
+              className="group mb-8 inline-flex items-center gap-3 rounded-full border border-primary/40 bg-primary/5 px-5 py-3 text-sm font-semibold text-primary hover:bg-primary/10 transition-colors"
+            >
+              <Image
+                src="/brand/startup-state-mark.svg"
+                alt=""
+                width={18}
+                height={18}
+                className="h-4 w-4"
+              />
+              Tell us about your business to get a personalized action plan
+              <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
 
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {JOURNEY_STAGES.map((stage) => {
@@ -167,7 +184,7 @@ export default async function HomePage() {
                 return (
                   <li key={stage.id}>
                     <Link
-                      href={`/journey#${stage.id}`}
+                      href={`/playbook/${stage.id}`}
                       className="group block h-full rounded-2xl border border-border bg-background p-6 transition-all hover:border-primary/40 hover:shadow-lg hover:-translate-y-0.5"
                     >
                       <div className="flex items-start justify-between mb-5">
@@ -194,54 +211,7 @@ export default async function HomePage() {
                         {stage.desc}
                       </p>
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                        See the {stage.steps}-step playbook
-                        <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-
-        {/* DEMO PERSONAS =================================== */}
-        <section className="bg-background-alt border-b border-border">
-          <div className="mx-auto max-w-[1200px] px-6 py-20">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
-              <div>
-                <p className="eyebrow !mb-2">Don&apos;t want to fill in a form?</p>
-                <h2 className="h-display text-3xl">Browse as one of six tested founder profiles.</h2>
-                <p className="mt-2 text-foreground-muted max-w-xl">
-                  GOED defined six real-world personas. Each one surfaces meaningfully
-                  different resources — see for yourself.
-                </p>
-              </div>
-            </div>
-
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {DEMO_PERSONAS.map((p) => {
-                const sp = personaToParams(p.persona);
-                sp.set("demo", p.id);
-                return (
-                  <li key={p.id}>
-                    <Link
-                      href={`/navigator?${sp.toString()}`}
-                      className="group block rounded-xl border border-border bg-background p-5 hover:border-primary/40 hover:shadow-md transition-all"
-                    >
-                      <div className="flex items-baseline justify-between mb-1.5">
-                        <span className="font-display font-extrabold text-lg">
-                          {p.name}
-                        </span>
-                        <span className="text-[10px] text-foreground-muted">
-                          {p.age} · {p.city}
-                        </span>
-                      </div>
-                      <p className="text-sm text-foreground-muted leading-snug">
-                        {p.oneLiner}
-                      </p>
-                      <span className="mt-3 inline-flex items-center gap-1 text-xs text-primary font-semibold">
-                        See {p.name}&apos;s recommended resources
+                        Open this stage
                         <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </Link>

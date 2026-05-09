@@ -24,10 +24,10 @@ const ITEMS: Item[] = [
     tag: "Bags",
   },
   {
-    src: "/brand/swag/polo.webp",
-    title: "Polo",
-    caption: "Embroidered Vibrant Green mark on midnight cotton.",
-    tag: "Apparel",
+    src: "/brand/swag/mousepad.webp",
+    title: "Mousepad",
+    caption: "Topographical pattern in midnight + green; cork-backed rectangular pad.",
+    tag: "Desk",
   },
   {
     src: "/brand/swag/mug.webp",
@@ -51,6 +51,12 @@ const ITEMS: Item[] = [
     src: "/brand/swag/tee.webp",
     title: "Tee",
     caption: "Heather grey · screen-printed mark over Mulish wordmark.",
+    tag: "Apparel",
+  },
+  {
+    src: "/brand/swag/polo.webp",
+    title: "Polo",
+    caption: "Embroidered Vibrant Green mark on midnight cotton.",
     tag: "Apparel",
   },
 ];
@@ -81,8 +87,7 @@ export default function SwagPage() {
             <p className="mt-6 max-w-2xl text-lg text-foreground-muted leading-relaxed">
               The Startup State brand at human scale. Stickers, packs, polos,
               mugs, and tees founders can wear into a meeting, demo day, or a
-              customer&apos;s office. Designed against pages 29-32 of the brand
-              book; produced on demand for GOEO partners.
+              customer&apos;s office. Produced on demand for GOEO partners.
             </p>
           </div>
         </section>

@@ -16,6 +16,33 @@ import { STAGE_LABEL } from "@/lib/persona";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Build a card preview that's actually distinct per step.
+ *
+ * - First preference: the first key_claim from the crawl normalization
+ *   (Claude returns 3-5 short, factual claims per step that are by
+ *   definition unique to the step).
+ * - Fallback: the first non-heading, non-bullet PARAGRAPH of body_md.
+ * - Last resort: the body's first non-empty line, stripped.
+ *
+ * Round 11 bug: previous version always pulled the first non-empty
+ * line of body_md, which was almost always a "## Heading" repeating
+ * the step title — so every card looked the same.
+ */
+function pickPreview(keyClaims: string[], bodyMd: string): string {
+  if (Array.isArray(keyClaims) && keyClaims[0] && keyClaims[0].trim()) {
+    return keyClaims[0];
+  }
+  const lines = bodyMd.split("\n").map((l) => l.trim());
+  for (const line of lines) {
+    if (!line) continue;
+    if (/^#{1,6}\s/.test(line)) continue; // skip headings
+    if (/^[-*]\s/.test(line)) continue; // skip bullets
+    return line.replace(/\*\*/g, "");
+  }
+  return (lines.find((l) => l) ?? "").replace(/^#{1,6}\s+/, "").replace(/\*\*/g, "");
+}
+
 const STAGE_INTROS: Record<string, string> = {
   "thinking-of-starting":
     "You're considering a business but haven't committed yet. Validate the spark, learn the rules, talk to people who've done it.",
@@ -94,7 +121,7 @@ export default async function StageHubPage({
                       stepIndex={step.step_index}
                       title={step.title}
                       accent={meta.accent}
-                      previewText={step.body_md.split("\n").find((l) => l.trim().length > 0) ?? ""}
+                      previewText={pickPreview(step.key_claims, step.body_md)}
                     />
                   </li>
                 ))}

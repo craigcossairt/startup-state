@@ -100,14 +100,22 @@ export function GlobalAskPanel() {
     const update = () => {
       const rect = footer.getBoundingClientRect();
       const vh = window.innerHeight;
+      // Three regimes:
+      // 1. Footer below viewport       -> FAB at default fixed bottom
+      // 2. Footer fully in viewport    -> short page; FAB at default,
+      //    not docked. (Round 11 bug: prev impl tried to dock and put
+      //    the FAB at the TOP of the viewport on the /startups page
+      //    where the page is short and the footer is fully visible.)
+      // 3. Footer partly in viewport   -> dock above its top edge
       if (rect.top >= vh) {
-        // Footer fully below viewport — FAB at default
+        setDockBottom(null);
+      } else if (rect.bottom <= vh) {
+        // Whole footer fits in viewport (short page) — don't dock
         setDockBottom(null);
       } else {
-        // Footer top has crossed into viewport — dock above its top edge.
-        // Clamp to viewport bounds so we never push the FAB off screen.
+        // Footer top has crossed into viewport, footer extends below
         const desired = vh - rect.top + GAP;
-        const max = vh - 64; // never higher than 64px from top of viewport
+        const max = Math.floor(vh / 2); // never above middle of viewport
         setDockBottom(Math.max(GAP, Math.min(desired, max)));
       }
     };

@@ -103,13 +103,17 @@ function extractContent(html: string): { mainHtml: string; links: { url: string;
   }
   if (!main) main = $("body");
 
-  // Pull out links before stripping HTML so we can hand them to Claude separately
+  // Pull out links before stripping HTML so we can hand them to Claude
+  // separately. Skip startup.utah.gov links — we ARE the replacement
+  // for that site, so we don't surface them as "further reading"
+  // (they'd defeat the entire migration).
   const linkSet = new Map<string, string>();
   main.find("a[href]").each((_, el) => {
     const $el = $(el);
     const href = ($el.attr("href") ?? "").trim();
     const label = $el.text().trim().replace(/\s+/g, " ");
     if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
+    if (/(?:^|\/\/)([\w-]+\.)?startup\.utah\.gov/i.test(href)) return;
     if (!linkSet.has(href)) linkSet.set(href, label || href);
   });
 

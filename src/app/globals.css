@@ -159,6 +159,26 @@ html, body {
   color: var(--foreground-muted);
 }
 
+/* Persona-bar NL-input "breathing" glow — pulls focus on first visit so
+   founders notice the personalize affordance. Calmed (longer cycle, low
+   amplitude) so it reads as a gentle nudge, not anxiety. */
+@keyframes persona-bar-breathe {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(0, 162, 76, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(0, 162, 76, 0.18);
+  }
+}
+.persona-bar-breathing {
+  animation: persona-bar-breathe 3.4s ease-in-out infinite;
+}
+/* Stop animating while user is interacting with the input */
+.persona-bar-breathing:focus-within {
+  animation: none;
+  box-shadow: 0 0 0 3px rgba(0, 162, 76, 0.2);
+}
+
 /* Map marker pulse animation (used by the realtime stretch) */
 @keyframes pulse-ring {
   0%   { box-shadow: 0 0 0 0 rgba(0,162,76, .6); }

@@ -68,8 +68,10 @@ export function Footer() {
 
       {/* Main band — 3-column grid that re-centers cleanly */}
       <div className="mx-auto max-w-[1200px] px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
-        {/* Logos column — stacked: Startup State (top), divider, GOEO (bottom) */}
-        <div className="space-y-4">
+        {/* Logos column — partner pairing per brand book p13:
+            Stacked SS lockup on top → thin divider 1/2 width of widest logo
+            → GOEO horizontal lockup below. */}
+        <div className="flex flex-col items-start gap-4">
           <Link
             href="/"
             aria-label="Startup State home"
@@ -80,9 +82,12 @@ export function Footer() {
               alt="Startup State"
               width={170}
               height={120}
-              className="h-20 w-auto"
+              className="h-24 w-auto"
+              priority
             />
           </Link>
+          {/* Per brand book: thin separating line, 1/2 width of widest logo */}
+          <div className="h-px w-24 bg-white/30" aria-hidden />
           <a
             href="https://business.utah.gov/"
             target="_blank"

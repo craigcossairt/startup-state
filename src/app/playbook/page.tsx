@@ -53,9 +53,10 @@ export default async function PlaybookLandingPage() {
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-white/75 leading-relaxed">
               GOEO has codified Utah&apos;s entrepreneur journey into four
-              lifecycle stages and {totalSteps} concrete steps. Pick where
-              you are; we&apos;ll personalize each step for your sector,
-              region, community, and goal.
+              lifecycle stages and{" "}
+              {`${totalSteps} concrete steps`}. Pick where you are;
+              we&apos;ll personalize each step for your sector, region,
+              community, and goal.
             </p>
 
             <Suspense fallback={null}>

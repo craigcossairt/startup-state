@@ -88,31 +88,39 @@ export function usePlaybookProgress() {
     [state.completedStepIds]
   );
 
+  // CRITICAL: setDone and visit MUST read live state from localStorage
+  // at write time, not from the closed-over `state` snapshot. Multiple
+  // components mount this hook (StepCompleteToggle, StepCardLink,
+  // ResumeBanner, StageCardLink) and each has its own React state
+  // snapshot. If any of them used a stale closure, the LAST setter
+  // would clobber the other instances' contributions — which is exactly
+  // the bug where marking step B unmarked step A.
   const setDone = React.useCallback(
     (stageSlug: string, stepId: string, done: boolean) => {
       const key = stepKey(stageSlug, stepId);
-      const next = { ...state };
-      if (done) {
-        if (!next.completedStepIds.includes(key)) {
-          next.completedStepIds = [...next.completedStepIds, key];
-        }
-      } else {
-        next.completedStepIds = next.completedStepIds.filter((s) => s !== key);
-      }
-      next.lastUpdated = Date.now();
+      const live = load(); // re-read at write time
+      const next: PlaybookProgress = {
+        ...live,
+        completedStepIds: done
+          ? live.completedStepIds.includes(key)
+            ? live.completedStepIds
+            : [...live.completedStepIds, key]
+          : live.completedStepIds.filter((s) => s !== key),
+        lastUpdated: Date.now(),
+      };
       save(next);
     },
-    [state]
+    []
   );
 
   const visit = React.useCallback(
     (stageSlug: string, stepId: string) => {
       const key = stepKey(stageSlug, stepId);
-      if (state.lastVisitedStepId === key) return;
-      const next = { ...state, lastVisitedStepId: key, lastUpdated: Date.now() };
-      save(next);
+      const live = load(); // re-read at write time
+      if (live.lastVisitedStepId === key) return;
+      save({ ...live, lastVisitedStepId: key, lastUpdated: Date.now() });
     },
-    [state]
+    []
   );
 
   /** Total completed across all stages */

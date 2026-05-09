@@ -227,6 +227,7 @@ export function PersonaBar() {
             onSubmit={submitNl}
             onOpenForm={() => setOpen(true)}
             inferring={inferring}
+            disabled={open}
           />
         )}
       </div>
@@ -287,15 +288,33 @@ function EmptyPrompt({
   onSubmit,
   onOpenForm,
   inferring,
+  disabled,
 }: {
   value: string;
   onChange: (v: string) => void;
   onSubmit: (e?: React.FormEvent) => void;
   onOpenForm: () => void;
   inferring: boolean;
+  disabled: boolean;
 }) {
+  // The NL input gets a soft "breathing" glow when idle to draw the eye —
+  // founders missed it on first visit. Glow stops while inferring or
+  // when the refine form is open below the bar.
+  const showGlow = !inferring && !disabled && value.trim().length === 0;
   return (
-    <form onSubmit={onSubmit} className="flex items-center gap-2 sm:gap-3 w-full text-sm">
+    <form
+      onSubmit={(e) => {
+        if (disabled) {
+          e.preventDefault();
+          return;
+        }
+        onSubmit(e);
+      }}
+      className={cn(
+        "flex items-center gap-2 sm:gap-3 w-full text-sm rounded-full transition-shadow",
+        showGlow && "persona-bar-breathing"
+      )}
+    >
       <Image
         src="/brand/startup-state-mark.svg"
         alt=""
@@ -307,16 +326,17 @@ function EmptyPrompt({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Tell us about your business in one sentence…"
-        disabled={inferring}
-        className="flex-1 min-w-0 h-8 bg-transparent text-sm placeholder:text-foreground-muted/70 focus:outline-none"
+        placeholder="Tell us about your business to get a personalized action plan"
+        disabled={inferring || disabled}
+        className="flex-1 min-w-0 h-8 bg-transparent text-sm placeholder:text-foreground-muted/70 focus:outline-none disabled:opacity-50"
       />
       {inferring ? (
         <Loader2 className="h-4 w-4 text-primary animate-spin shrink-0" />
       ) : value.trim().length > 3 ? (
         <button
           type="submit"
-          className="inline-flex items-center gap-1.5 h-8 rounded-full bg-primary text-white px-3 text-xs font-semibold hover:bg-primary/90 transition-colors shrink-0"
+          disabled={disabled}
+          className="inline-flex items-center gap-1.5 h-8 rounded-full bg-primary text-white px-3 text-xs font-semibold hover:bg-primary/90 transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <Sparkles className="h-3 w-3" />
           Personalize
@@ -325,7 +345,8 @@ function EmptyPrompt({
         <button
           type="button"
           onClick={onOpenForm}
-          className="inline-flex items-center gap-1.5 h-8 rounded-md bg-background-alt text-foreground-muted px-2.5 text-xs hover:bg-foreground-muted/15 hover:text-foreground transition-colors shrink-0"
+          disabled={disabled}
+          className="inline-flex items-center gap-1.5 h-8 rounded-md bg-background-alt text-foreground-muted px-2.5 text-xs hover:bg-foreground-muted/15 hover:text-foreground transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <Pencil className="h-3 w-3" />
           <span className="hidden sm:inline">Open form</span>

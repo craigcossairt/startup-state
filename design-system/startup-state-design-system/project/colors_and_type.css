@@ -1,0 +1,220 @@
+/* =============================================================
+   Startup State — Colors & Type
+   Brand guidelines: 12562_StartupState_StyleGuide_web_FIN.pdf
+   ============================================================= */
+
+/* ---------- 1. WEBFONT IMPORTS -------------------------------
+   Source Sans 3 is the official web font.
+   Soleil + Embury Text are Adobe Fonts (paid). Until Adobe Fonts
+   project IDs are wired up, we substitute via Google Fonts:
+     Soleil      -> Mulish        (geometric sans, similar metrics)
+     Embury Text -> Source Serif 4 (warm modern serif)
+   Tell the user to swap these for the real Adobe Fonts kit.
+   ------------------------------------------------------------- */
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&family=Mulish:wght@400;600;700;800;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap");
+
+:root {
+  /* ============ COLORS — PRIMARY ============================== */
+  --c-onyx:           #414042; /* Onyx — primary dark neutral */
+  --c-midnight:       #0A192E; /* Midnight Blue — Utah dark-sky */
+  --c-vibrant-green:  #00A24C; /* Vibrant Green — primary brand */
+  --c-bright-green:   #13DF81; /* Bright Green — accent */
+  --c-light-green:    #A3F0AE; /* Light Green — soft accent */
+
+  /* ============ COLORS — SECONDARY ============================ */
+  --c-vibrant-blue:   #0021FF;
+  --c-bright-blue:    #0D9DFF;
+  --c-purple:         #8E32F5;
+  --c-platinum:       #D3D4D9;
+  --c-orange:         #FF6840;
+  --c-yellow:         #FFAD00;
+
+  /* ============ NEUTRALS ====================================== */
+  --c-white:          #FFFFFF;
+  --c-off-white:      #F6F7F8;
+  --c-rule:           #E4E5E7; /* hairline rule used in the guide */
+  --c-muted:          #6B6C70; /* secondary text on white */
+
+  /* ============ SEMANTIC COLOR ROLES ========================== */
+  --bg:               var(--c-white);
+  --bg-alt:           #F2F3F4;       /* the soft grey used in card rows */
+  --bg-dark:          var(--c-midnight);
+  --bg-brand:         var(--c-vibrant-green);
+
+  --fg:               var(--c-onyx); /* primary text */
+  --fg-on-dark:       var(--c-white);
+  --fg-muted:         var(--c-muted);
+  --fg-link:          var(--c-vibrant-green);
+  --fg-accent:        var(--c-bright-green);
+
+  --border:           var(--c-rule);
+  --border-strong:    var(--c-onyx);
+
+  /* status / utility */
+  --c-success:        var(--c-vibrant-green);
+  --c-info:           var(--c-bright-blue);
+  --c-warn:           var(--c-yellow);
+  --c-danger:         var(--c-orange);
+
+  /* ============ TYPE — FAMILIES =============================== */
+  --font-display:     "Mulish", "Soleil", "Helvetica Neue", Arial, sans-serif;
+  --font-sans:        "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  --font-serif:       "Source Serif 4", "Embury Text", Georgia, serif;
+  --font-mono:        ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* ============ TYPE — SCALE ================================== */
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-32: 2rem;
+  --fs-40: 2.5rem;
+  --fs-56: 3.5rem;
+  --fs-72: 4.5rem;
+
+  --lh-tight:   1.1;
+  --lh-snug:    1.25;
+  --lh-normal:  1.45;
+  --lh-loose:   1.6;
+
+  --tracking-eyebrow: 0.18em; /* the all-caps eyebrow nav style */
+  --tracking-tight:   -0.01em;
+
+  /* ============ SPACING / RADII / SHADOW ====================== */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(10,25,46,.06), 0 1px 3px rgba(10,25,46,.08);
+  --shadow-md: 0 4px 12px rgba(10,25,46,.08), 0 2px 4px rgba(10,25,46,.06);
+  --shadow-lg: 0 16px 40px rgba(10,25,46,.12), 0 4px 12px rgba(10,25,46,.06);
+
+  --transition-fast: 120ms ease;
+  --transition-base: 200ms ease;
+}
+
+/* =============================================================
+   2. SEMANTIC TYPE STYLES
+   Headlines: display sans (Soleil/Mulish) — bold, slight tightening
+   Body:      Source Sans 3
+   Editorial / pull-quotes: serif (Embury Text/Source Serif 4)
+   Eyebrow nav: all-caps, generous tracking — matches PDF
+   ============================================================= */
+
+.h-display,
+h1.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: var(--fs-72);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg);
+}
+
+h1, .h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-56);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg);
+}
+h2, .h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-40);
+  line-height: var(--lh-snug);
+  color: var(--fg);
+}
+h3, .h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-24);
+  line-height: var(--lh-snug);
+  color: var(--fg);
+}
+h4, .h4 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--fs-20);
+  line-height: var(--lh-snug);
+  color: var(--fg);
+}
+
+p, .p {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-16);
+  line-height: var(--lh-normal);
+  color: var(--fg);
+}
+.p-lg { font-size: var(--fs-18); line-height: var(--lh-normal); }
+.p-sm { font-size: var(--fs-14); line-height: var(--lh-normal); color: var(--fg-muted); }
+
+.lede,
+.serif-lede {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--fs-24);
+  line-height: var(--lh-normal);
+  color: var(--fg);
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--fs-12);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.tagline {
+  /* "Start Something Here" tagline lockup */
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: var(--fs-20);
+  color: var(--fg);
+}
+
+a, .link {
+  color: var(--fg-link);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  transition: color var(--transition-fast);
+}
+a:hover { color: var(--c-vibrant-green); opacity: .85; }
+
+code, .code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--bg-alt);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+/* eyebrow header strip — matches the PDF's section nav */
+.section-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-3);
+}
+.section-nav .item { font: 700 var(--fs-12)/1 var(--font-sans); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--fg); }
+.section-nav .item.active { color: var(--c-vibrant-green); border-top: 1.5px solid var(--c-vibrant-green); padding-top: 6px; }

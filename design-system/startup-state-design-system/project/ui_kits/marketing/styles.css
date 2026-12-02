@@ -1,0 +1,218 @@
+@import url("../../colors_and_type.css");
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); }
+body { font-family: var(--font-sans); color: var(--fg); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 700 15px/1 var(--font-sans);
+  padding: 16px 24px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 160ms cubic-bezier(.2,.8,.2,1);
+}
+.btn-sm { padding: 11px 18px; font-size: 13px; }
+.btn-primary { background: var(--c-vibrant-green); color: #fff; }
+.btn-primary:hover { background: #008A40; transform: translateY(-1px); }
+.btn-dark { background: var(--c-midnight); color: #fff; }
+.btn-dark:hover { background: #061226; }
+.btn-ghost { background: transparent; color: var(--c-midnight); padding-left: 8px; padding-right: 8px; }
+.btn-ghost:hover { color: var(--c-vibrant-green); }
+.btn-ghost-light { background: transparent; color: #fff; padding-left: 8px; padding-right: 8px; }
+.btn-ghost-light:hover { color: var(--c-light-green); }
+
+/* ---------- eyebrow ---------- */
+.eyebrow {
+  display: inline-block;
+  font: 700 12px/1 var(--font-sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.eyebrow-green { color: var(--c-vibrant-green); }
+
+a.link { color: var(--c-vibrant-green); border-bottom: 0; font-weight: 700; }
+a.link:hover { opacity: .8; }
+
+/* ---------- header ---------- */
+.m-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 56px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+  position: sticky; top: 0; z-index: 10;
+}
+.m-header__logo img { height: 44px; display: block; }
+.m-header__nav { display: flex; gap: 28px; }
+.m-header__nav a {
+  color: var(--c-onyx);
+  font: 700 13px/1 var(--font-sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.m-header__nav a:hover { color: var(--c-vibrant-green); }
+
+/* ---------- hero ---------- */
+.m-hero { position: relative; min-height: 640px; overflow: hidden; }
+.m-hero__photo {
+  position: absolute; inset: 0;
+  background: url(../../assets/imagery/cover-night-arches.jpg) center/cover;
+  filter: saturate(.9);
+}
+.m-hero__scrim {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10,25,46,.35) 0%, rgba(10,25,46,.15) 30%, rgba(10,25,46,.85) 100%);
+}
+.m-hero__inner {
+  position: relative;
+  max-width: 1080px;
+  padding: 96px 56px 88px;
+  color: #fff;
+  display: flex; flex-direction: column; gap: 16px; align-items: flex-start;
+}
+.m-hero__title {
+  font: 900 92px/.95 var(--font-display);
+  letter-spacing: -0.02em;
+  margin: 4px 0 6px;
+  color: #fff;
+}
+.m-hero__lede {
+  font: 400 20px/1.5 var(--font-serif);
+  max-width: 560px;
+  color: rgba(255,255,255,.92);
+}
+.m-hero__lede strong { color: var(--c-light-green); font-weight: 700; }
+.m-hero__cta { display: flex; gap: 12px; margin-top: 12px; }
+
+/* ---------- ranked row ---------- */
+.m-ranked {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  align-items: center;
+  gap: 56px;
+  padding: 80px 56px;
+  max-width: 1200px; margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+.m-ranked__num {
+  font: 900 220px/.85 var(--font-display);
+  color: var(--c-vibrant-green);
+  letter-spacing: -0.04em;
+}
+.m-ranked__copy { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- resource grid ---------- */
+.m-grid { padding: 96px 56px; max-width: 1200px; margin: 0 auto; }
+.m-grid__head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 56px; max-width: 720px; }
+.m-grid__items {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+}
+.m-feature {
+  display: flex; flex-direction: column; gap: 14px;
+}
+.m-feature h3 { margin-top: 8px; }
+.m-feature p { color: var(--fg-muted); }
+
+.hex-tile {
+  width: 84px; height: 84px;
+  display: grid; place-items: center;
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+}
+.hex-tile svg { width: 36px; height: 36px; }
+
+/* ---------- journey ---------- */
+.m-journey { background: var(--c-midnight); position: relative; overflow: hidden; }
+.m-journey__topo {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='400' viewBox='0 0 800 400'><g fill='none' stroke='%238E32F5' stroke-opacity='.22'><path d='M -20 80 Q 100 30 220 80 T 460 80 T 720 80 T 980 80' stroke-width='1.2'/><path d='M -20 130 Q 100 80 220 130 T 460 130 T 720 130 T 980 130' stroke-width='.9'/><path d='M -20 180 Q 100 140 220 180 T 460 180 T 720 180 T 980 180' stroke-width='.7'/><path d='M -20 230 Q 100 190 220 230 T 460 230 T 720 230 T 980 230' stroke-width='.7'/><ellipse cx='320' cy='160' rx='90' ry='28' stroke-width='.9'/><ellipse cx='320' cy='160' rx='55' ry='16' stroke-width='.7'/><ellipse cx='560' cy='100' rx='110' ry='26' stroke-width='.9'/><ellipse cx='560' cy='100' rx='70' ry='15' stroke-width='.7'/><path d='M -20 280 Q 100 240 220 280 T 460 280 T 720 280 T 980 280' stroke-width='.9'/><path d='M -20 330 Q 100 290 220 330 T 460 330 T 720 330 T 980 330' stroke-width='.7'/></g></svg>");
+}
+.m-journey__inner {
+  position: relative;
+  padding: 96px 56px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.m-journey__head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 56px; max-width: 720px; }
+.m-journey__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+.step-card {
+  border-radius: 12px;
+  padding: 24px 24px 22px;
+  display: flex; flex-direction: column; gap: 10px;
+  min-height: 220px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.25);
+  transition: transform 200ms cubic-bezier(.2,.8,.2,1);
+}
+.step-card:hover { transform: translateY(-4px); }
+.step-card__num {
+  align-self: flex-start;
+  font: 700 11px/1 var(--font-sans);
+  letter-spacing: .14em;
+  background: rgba(255,255,255,.16);
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+.step-card[style*="rgb(19, 223, 129)"] .step-card__num,
+.step-card[style*="rgb(255, 173, 0)"] .step-card__num {
+  background: rgba(10,25,46,.14);
+}
+.step-card__title { font: 800 22px/1.1 var(--font-display); letter-spacing: -.01em; }
+.step-card__desc { font: 400 15px/1.5 var(--font-sans); opacity: .92; }
+.step-card__cta {
+  align-self: flex-start;
+  margin-top: auto;
+  font: 700 12px/1 var(--font-sans);
+  padding: 10px 14px;
+  border-radius: 999px;
+  letter-spacing: .04em;
+}
+
+/* ---------- CTA banner ---------- */
+.m-cta {
+  background: var(--c-vibrant-green);
+  padding: 96px 56px;
+  display: flex; flex-direction: column; gap: 14px;
+  align-items: flex-start;
+  max-width: 1200px; margin: 0 auto;
+}
+.m-cta + .m-footer { margin-top: 0; }
+
+/* ---------- footer ---------- */
+.m-footer { background: var(--c-midnight); color: #fff; position: relative; overflow: hidden; }
+.m-footer__topo {
+  position: absolute; inset: 0;
+  opacity: .35;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300'><g fill='none' stroke='%238E32F5' stroke-opacity='.4'><path d='M -20 60 Q 80 20 180 60 T 380 60 T 580 60 T 780 60' stroke-width='1'/><path d='M -20 110 Q 80 70 180 110 T 380 110 T 580 110 T 780 110' stroke-width='.7'/><path d='M -20 160 Q 80 120 180 160 T 380 160 T 580 160 T 780 160' stroke-width='.7'/><path d='M -20 210 Q 80 170 180 210 T 380 210 T 580 210 T 780 210' stroke-width='.7'/></g></svg>");
+}
+.m-footer__inner {
+  position: relative;
+  padding: 80px 56px 48px;
+  max-width: 1200px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 64px;
+}
+.m-footer__brand img { height: 120px; margin-bottom: 18px; }
+.footer-bio { font: 400 15px/1.55 var(--font-serif); color: rgba(255,255,255,.78); max-width: 320px; }
+.m-footer__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.m-footer__cols > div { display: flex; flex-direction: column; gap: 10px; }
+.m-footer__cols > div .eyebrow { margin-bottom: 6px; }
+.m-footer__cols a { color: #fff; text-decoration: none; font: 400 15px/1.4 var(--font-sans); border-bottom: 0; }
+.m-footer__cols a:hover { color: var(--c-light-green); }
+.m-footer__legal {
+  position: relative;
+  border-top: 1px solid rgba(255,255,255,.12);
+  padding: 22px 56px;
+  max-width: 1200px; margin: 0 auto;
+  display: flex; justify-content: space-between;
+  font: 400 12px/1 var(--font-sans);
+  color: rgba(255,255,255,.6);
+}

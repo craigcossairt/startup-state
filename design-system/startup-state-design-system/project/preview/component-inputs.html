@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_card.css"><title>Inputs</title>
+<style>
+.f{display:flex;flex-direction:column;gap:6px;flex:1}
+.f label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--fg)}
+.f input{font:400 15px/1 var(--font-sans);padding:12px 14px;border-radius:6px;border:1px solid var(--border);background:#fff;outline:none}
+.f input:focus{border-color:var(--c-vibrant-green);box-shadow:0 0 0 3px rgba(0,162,76,.15)}
+</style></head>
+<body><div class="card row center" style="gap:14px;align-items:flex-end">
+  <div class="f"><label>Business Name</label><input value="Tumbleweed Coffee Co."></div>
+  <div class="f"><label>Email</label><input value="" placeholder="you@example.com"></div>
+  <div class="f"><label>State</label><input value="Utah" disabled style="background:#F2F3F4;color:var(--fg-muted)"></div>
+</div></body></html>

@@ -1,0 +1,30 @@
+/* shared card base — used by every preview/*.html card */
+@import url("../colors_and_type.css");
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font-sans);
+  color: var(--fg);
+  background: var(--c-white);
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+.card {
+  width: 100%;
+  height: 100vh;
+  padding: 18px 22px;
+  display: flex;
+  align-items: stretch;
+}
+.card.row { gap: 16px; align-items: center; }
+.card.col { flex-direction: column; gap: 10px; }
+.card.center { align-items: center; justify-content: center; }
+.card.dark { background: var(--c-midnight); color: var(--c-white); }
+.card.green { background: var(--c-vibrant-green); color: var(--c-white); }
+.label { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-muted); font-weight: 700; }
+.dark .label, .green .label { color: rgba(255,255,255,.75); }
+.swatch { display: flex; flex-direction: column; gap: 6px; }
+.swatch .chip { border-radius: 6px; height: 60px; }
+.swatch .name { font-size: 12px; font-weight: 700; }
+.swatch .hex { font-size: 11px; color: var(--fg-muted); font-family: var(--font-mono); }
+.dark .swatch .hex { color: rgba(255,255,255,.7); }

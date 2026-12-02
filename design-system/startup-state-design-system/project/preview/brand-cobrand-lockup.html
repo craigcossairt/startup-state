@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_card.css"><title>Co-brand lockup — GOEO</title>
+<style>
+  .card { padding: 0; gap: 0; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: stretch; }
+  .row3 > div { padding: 36px 28px; display: grid; place-items: center; min-height: 200px; }
+  .row3 img { max-width: 92%; max-height: 100px; display: block; }
+  .lbl { position: absolute; top: 12px; left: 14px; font: 700 10px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: rgba(0,0,0,.5); }
+  .on-dark .lbl { color: rgba(255,255,255,.7); }
+  .cell { position: relative; }
+</style></head>
+<body><div class="card">
+  <div class="row3">
+    <div class="cell" style="background:#fff;border-right:1px solid var(--border)">
+      <span class="lbl">Color · light</span>
+      <img src="../assets/logos/official/lockup-horiz-color.png" alt="Startup State + GOEO color">
+    </div>
+    <div class="cell" style="background:#fff;border-right:1px solid var(--border)">
+      <span class="lbl">Black · light</span>
+      <img src="../assets/logos/official/lockup-horiz-black.png" alt="Startup State + GOEO black">
+    </div>
+    <div class="cell on-dark" style="background:var(--c-midnight)">
+      <span class="lbl">Reverse · dark</span>
+      <img src="../assets/logos/official/lockup-horiz-white.png" alt="Startup State + GOEO white">
+    </div>
+  </div>
+</div></body></html>

@@ -8,6 +8,7 @@ import {
 } from "ai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
+import { claudeEnabled, claudeUnavailable } from "@/lib/claude";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type JourneyStepRow = {
@@ -252,6 +253,8 @@ ${journey
 `;
 
 export async function POST(req: Request) {
+  if (!claudeEnabled()) return claudeUnavailable();
+
   const json = await req.json();
   const parsed = BodySchema.safeParse(json);
   if (!parsed.success) {

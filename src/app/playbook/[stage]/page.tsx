@@ -9,6 +9,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Nav } from "@/components/nav";
+import { claudeEnabled } from "@/lib/claude";
 import { PersonaBar } from "@/components/playbook/persona-bar";
 import { StepCardLink } from "@/components/playbook/step-card-link";
 import { fetchStepsForStage, SLUG_TO_STAGE, STAGE_CARDS } from "@/lib/playbook";
@@ -72,7 +73,7 @@ export default async function StageHubPage({
     <>
       <Nav />
       <Suspense fallback={null}>
-        <PersonaBar />
+        <PersonaBar canInfer={claudeEnabled()} />
       </Suspense>
 
       <main className="flex flex-1 flex-col">

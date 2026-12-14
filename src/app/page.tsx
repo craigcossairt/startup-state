@@ -156,8 +156,7 @@ export default async function HomePage() {
               </h2>
               <p className="mt-3 text-foreground-muted">
                 The state organizes its support around four lifecycle moments.
-                Pick yours below — or describe your business and we&apos;ll send
-                you to the right step.
+                Choose your stage below or explore the full Playbook.
               </p>
             </div>
 
@@ -174,7 +173,7 @@ export default async function HomePage() {
                 height={18}
                 className="h-4 w-4"
               />
-              Tell us about your business to get a personalized action plan
+              Find your next step in the Playbook
               <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
             </Link>
 

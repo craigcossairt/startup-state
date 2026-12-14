@@ -88,16 +88,21 @@ Supabase Storage
 
 ```bash
 pnpm install
-cp .env.example .env.local   # then fill in Supabase + Anthropic + Mapbox keys
+cp .env.example .env.local   # then fill in Supabase and Mapbox settings
 pnpm dev
 ```
 
 Required env vars:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (only needed for one-time data ingest + roadmap writeback)
-- `ANTHROPIC_API_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (data ingest and roadmap cache)
 - `NEXT_PUBLIC_MAPBOX_TOKEN`
+
+The public demo keeps manual profiles, directory matching, maps, and saved
+roadmaps available. To turn on Navigator chat, profile inference, and new
+roadmaps on your own trusted deployment, set both `ENABLE_LIVE_CLAUDE=true`
+and `ANTHROPIC_API_KEY` on the server and rebuild. Requests use that key.
+Run `node --import tsx --test tests/public-demo.test.ts` to check demo mode.
 
 ## Documentation
 

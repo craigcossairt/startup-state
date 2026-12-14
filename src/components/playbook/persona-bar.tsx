@@ -3,7 +3,7 @@
  *
  * - Empty state: a single "Tell us about your business…" input. Submit
  *   triggers a Claude inference (wired in M4) that fills the persona
- *   fields. For now the input is decorative; the form expand still works.
+ *   fields. In demo mode, the manual profile form is available directly.
  * - Filled state: persona summary chips + Edit + Reset.
  * - Edit panel expands inline (no modal): 6-field form + demo persona
  *   dropdown.
@@ -120,7 +120,7 @@ function savePersonaToStorage(p: Persona, isOwn: boolean) {
   }
 }
 
-export function PersonaBar() {
+export function PersonaBar({ canInfer }: { canInfer: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -297,6 +297,20 @@ export function PersonaBar() {
             onReset={reset}
             isOpen={open}
           />
+        ) : !canInfer ? (
+          <>
+            <p className="flex-1 text-xs sm:text-sm text-foreground-muted">
+              AI autofill requires an Anthropic API key. Set up your profile manually.
+            </p>
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+              className="shrink-0 rounded-full bg-primary text-white px-4 py-2 text-sm font-semibold"
+            >
+              {open ? "Close form" : "Open form"}
+            </button>
+          </>
         ) : (
           <EmptyPrompt
             value={nlInput}
@@ -347,6 +361,7 @@ export function PersonaBar() {
               onCommit={(p) => {
                 commit(p);
                 setOpen(false);
+                if (!canInfer) return;
                 // Open the Navigator chat with a synthesized intro so
                 // the form-only path (user clicked "Open form" instead
                 // of using the NL input) lands in the same chat-driven

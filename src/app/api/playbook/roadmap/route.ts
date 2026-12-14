@@ -13,6 +13,7 @@
  * step content.
  */
 import { NextResponse } from "next/server";
+import { claudeEnabled, claudeUnavailable } from "@/lib/claude";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
@@ -116,15 +117,9 @@ export async function POST(req: Request) {
     });
   }
 
-  // Cache miss — generate
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: "ANTHROPIC_API_KEY not configured" },
-      { status: 500 }
-    );
-  }
-  const anthropic = new Anthropic({ apiKey });
+  // Saved plans remain available in the demo. Only a cache miss requires Claude.
+  if (!claudeEnabled()) return claudeUnavailable();
+  const anthropic = new Anthropic();
 
   // Pull grounding data
   const [resourcesQ, journeyQ] = await Promise.all([

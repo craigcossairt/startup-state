@@ -77,11 +77,13 @@ function saveProgress(personaHash: string, ids: Set<string>) {
 export function PersonalizedRoadmap() {
   const sp = useSearchParams();
   const persona = useGlobalPersona(sp);
-  const hasPersona = sp.has("stage") || (typeof window !== "undefined" && window.localStorage.getItem("startup_state.persona"));
+  const hasPersona = sp.has("stage") ||
+    (typeof window !== "undefined" && !!window.localStorage.getItem("startup_state.persona"));
 
   const [state, setState] = React.useState<
     | { phase: "idle" }
     | { phase: "loading" }
+    | { phase: "disabled" }
     | { phase: "ready"; roadmap: Roadmap; done: Set<string> }
     | { phase: "error"; message: string }
   >({ phase: "idle" });
@@ -108,11 +110,16 @@ export function PersonalizedRoadmap() {
       signal: controller.signal,
     })
       .then(async (r) => {
+        if (r.status === 403) return null;
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json() as Promise<Roadmap>;
       })
       .then((roadmap) => {
         if (cancelled) return;
+        if (!roadmap) {
+          setState({ phase: "disabled" });
+          return;
+        }
         const done = loadProgress(roadmap.personaHash);
         setState({ phase: "ready", roadmap, done });
       })
@@ -150,14 +157,17 @@ export function PersonalizedRoadmap() {
               Your personalized roadmap
             </span>
           </p>
-          {state.phase === "ready" && state.roadmap.fromCache ? null : null}
+          {state.phase === "ready" && state.roadmap.fromCache && (
+            <span className="text-sm text-foreground-muted">Saved plan</span>
+          )}
         </div>
-        <h2 className="h-display text-3xl sm:text-4xl mb-2 max-w-3xl">
-          A four-week plan,{" "}
-          <span className="serif-italic text-primary">written for you.</span>
-        </h2>
-
-        {state.phase === "loading" ? (
+        {state.phase === "disabled" ? (
+          <p className="text-foreground-muted max-w-2xl">
+            There’s no saved plan for this profile. Creating a new one requires an
+            Anthropic API key. You can still follow the steps above or{" "}
+            <Link className="text-primary underline" href="/resources">browse matching programs</Link>.
+          </p>
+        ) : state.phase === "loading" ? (
           <RoadmapSkeleton />
         ) : state.phase === "error" ? (
           <p className="text-sm text-foreground-muted mt-4">
@@ -165,11 +175,13 @@ export function PersonalizedRoadmap() {
             moment.
           </p>
         ) : state.phase === "ready" ? (
-          <RoadmapView
-            roadmap={state.roadmap}
-            done={state.done}
-            onToggle={toggle}
-          />
+          <>
+            <h2 className="h-display text-3xl sm:text-4xl mb-2 max-w-3xl">
+              A four-week plan,{" "}
+              <span className="serif-italic text-primary">written for you.</span>
+            </h2>
+            <RoadmapView roadmap={state.roadmap} done={state.done} onToggle={toggle} />
+          </>
         ) : null}
       </div>
     </section>

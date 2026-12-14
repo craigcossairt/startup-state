@@ -12,6 +12,7 @@
  */
 import { Suspense } from "react";
 import { Nav } from "@/components/nav";
+import { claudeEnabled } from "@/lib/claude";
 import { PersonaBar } from "@/components/playbook/persona-bar";
 import { ResourceDirectory } from "@/components/resources/resource-directory";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -47,7 +48,7 @@ export default async function ResourcesPage() {
     <>
       <Nav />
       <Suspense fallback={null}>
-        <PersonaBar />
+        <PersonaBar canInfer={claudeEnabled()} />
       </Suspense>
 
       <main className="flex flex-1 flex-col">
@@ -78,8 +79,7 @@ export default async function ResourcesPage() {
             <p className="mt-5 max-w-2xl text-base sm:text-lg text-white/75 leading-relaxed">
               The full GOEO catalog — accelerators, grants, community spaces,
               workforce programs, mentorship. Set your persona and the list
-              re-sorts to your stage, sector, and community. Ask the Navigator
-              for a deeper look at any program.
+              re-sorts to your stage, sector, and community.
             </p>
           </div>
         </section>

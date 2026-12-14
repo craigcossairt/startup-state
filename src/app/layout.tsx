@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Mulish, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import { claudeEnabled } from "@/lib/claude";
 import { GlobalAskPanel } from "@/components/global-ask-panel";
 import { Footer } from "@/components/footer";
 
@@ -47,7 +48,7 @@ export default function RootLayout({
         {children}
         <Footer />
         <Suspense fallback={null}>
-          <GlobalAskPanel />
+          <GlobalAskPanel enabled={claudeEnabled()} />
         </Suspense>
       </body>
     </html>

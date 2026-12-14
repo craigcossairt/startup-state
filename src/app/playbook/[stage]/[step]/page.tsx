@@ -13,6 +13,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { Nav } from "@/components/nav";
+import { claudeEnabled } from "@/lib/claude";
 import { PersonaBar } from "@/components/playbook/persona-bar";
 import { StepCompleteToggle } from "@/components/playbook/step-complete-toggle";
 import { StepNavFooter } from "@/components/playbook/step-nav-footer";
@@ -143,7 +144,7 @@ export default async function StepPage({
       />
       <Nav />
       <Suspense fallback={null}>
-        <PersonaBar />
+        <PersonaBar canInfer={claudeEnabled()} />
       </Suspense>
 
       <main className="flex flex-1 flex-col">

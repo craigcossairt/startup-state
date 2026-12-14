@@ -46,7 +46,7 @@ type FilterArgs = {
  * params on /navigator; otherwise falls back to the empty exploring persona
  * with a "browsing" demo name.
  */
-export function GlobalAskPanel() {
+export function GlobalAskPanel({ enabled }: { enabled: boolean }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -154,7 +154,7 @@ export function GlobalAskPanel() {
   // didn't exist on the very first turn after opening. Pre-fetch
   // ensures the catalog is always populated before any send.
   React.useEffect(() => {
-    if (hideOn) return;
+    if (hideOn || !enabled) return;
     if (!resources) {
       fetch("/api/resources")
         .then((r) => r.json())
@@ -168,7 +168,7 @@ export function GlobalAskPanel() {
         .catch(() => setStartups([]));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hideOn]);
+  }, [hideOn, enabled]);
 
   // Resources to ground the assistant. Send ALL 213 (sorted by
   // persona match so the most-relevant ones are at the top — Claude
@@ -324,6 +324,7 @@ export function GlobalAskPanel() {
   // The event opens the FAB and immediately sends the seed text as the
   // user's first message, kicking off the assistant's response.
   React.useEffect(() => {
+    if (!enabled) return;
     const onSeed = (ev: Event) => {
       const detail = (ev as CustomEvent<{ text?: string }>).detail;
       const text = detail?.text?.trim();
@@ -341,7 +342,7 @@ export function GlobalAskPanel() {
         "playbook-ask-with-seed",
         onSeed as EventListener
       );
-  }, [sendMessage]);
+  }, [enabled, sendMessage]);
 
   // Watch for tool-call results from the assistant and act on them
   // client-side. Each tool has a deduped handler keyed on toolCallId.
@@ -476,7 +477,7 @@ export function GlobalAskPanel() {
         <Dialog.Portal>
           <Dialog.Content
             onInteractOutside={(e) => e.preventDefault()}
-            className="fixed inset-0 z-40 sm:inset-auto sm:right-3 sm:top-[7.25rem] sm:bottom-3 sm:left-auto sm:w-[28rem] sm:max-w-[calc(100vw-1.5rem)] bg-background sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl flex flex-col data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right"
+            className={`fixed z-40 ${enabled ? "inset-0 sm:inset-auto sm:right-3 sm:top-[7.25rem] sm:bottom-3 sm:left-auto" : "inset-x-3 bottom-3 sm:left-auto rounded-2xl border border-border shadow-2xl"} sm:w-[28rem] sm:max-w-[calc(100vw-1.5rem)] bg-background sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl flex flex-col data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right`}
           >
             <header className="flex items-center justify-between px-5 py-3.5 border-b border-border">
               <div className="flex items-center gap-2">
@@ -486,7 +487,7 @@ export function GlobalAskPanel() {
                   width={18}
                   height={18}
                 />
-                <h2 className="font-display font-extrabold text-sm">{heading}</h2>
+                <Dialog.Title className="font-display font-extrabold text-sm">{heading}</Dialog.Title>
               </div>
               <Dialog.Close
                 aria-label="Minimize"
@@ -496,83 +497,98 @@ export function GlobalAskPanel() {
               </Dialog.Close>
             </header>
 
-            <div className="px-5 pt-3 pb-2 border-b border-border">
-              <p className="text-[11px] text-foreground-muted leading-relaxed">
-                Grounded in Utah&apos;s state-supported resources + the live
-                startup directory. I can apply filters to your map.
-                {demoName ? ` Demo as ${demoName}.` : ""}
-              </p>
-              {lastApplied && isMap && (
-                <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft/40 px-2.5 py-1 text-[10px] font-semibold text-foreground">
-                  Map filtered: {describeApplied(lastApplied)}
-                </p>
-              )}
-            </div>
+            {!enabled ? (
+              <div className="p-5 space-y-4 text-sm leading-relaxed">
+                <Dialog.Description>
+                  Live chat is off in this demo. Running the Navigator on your own
+                  site requires an Anthropic API key.
+                </Dialog.Description>
+                <div className="flex flex-wrap gap-4 text-primary font-semibold underline">
+                  <Link href="/resources" onClick={() => setOpen(false)}>Browse programs</Link>
+                  <Link href="/playbook" onClick={() => setOpen(false)}>Open the Playbook</Link>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="px-5 pt-3 pb-2 border-b border-border">
+                  <p className="text-[11px] text-foreground-muted leading-relaxed">
+                    Grounded in Utah&apos;s state-supported resources + the live
+                    startup directory. I can apply filters to your map.
+                    {demoName ? ` Demo as ${demoName}.` : ""}
+                  </p>
+                  {lastApplied && isMap && (
+                    <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft/40 px-2.5 py-1 text-[10px] font-semibold text-foreground">
+                      Map filtered: {describeApplied(lastApplied)}
+                    </p>
+                  )}
+                </div>
 
-            <div
-              ref={chatScrollRef}
-              className="flex-1 overflow-y-auto px-5 py-4 space-y-3"
-            >
-              {messages.length === 0 && (
-                <div className="space-y-2">
-                  <p className="eyebrow !mb-1">Try asking</p>
-                  {suggestions.map((s, i) => (
-                    <button
-                      key={i}
-                      onClick={() => sendMessage({ text: s })}
-                      className="block w-full text-left text-sm px-3 py-2 rounded-lg border border-border hover:bg-background-alt hover:border-primary/30 transition-colors"
-                    >
-                      {s}
-                    </button>
+                <div
+                  ref={chatScrollRef}
+                  className="flex-1 overflow-y-auto px-5 py-4 space-y-3"
+                >
+                  {messages.length === 0 && (
+                    <div className="space-y-2">
+                      <p className="eyebrow !mb-1">Try asking</p>
+                      {suggestions.map((s, i) => (
+                        <button
+                          key={i}
+                          onClick={() => sendMessage({ text: s })}
+                          className="block w-full text-left text-sm px-3 py-2 rounded-lg border border-border hover:bg-background-alt hover:border-primary/30 transition-colors"
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {messages.map((m, idx) => (
+                    <React.Fragment key={m.id}>
+                      <Bubble message={m} />
+                      {/* Show persona-update banner just before the next
+                          message after the change happened */}
+                      {personaUpdates
+                        .filter((u) => u.afterMessageCount === idx + 1)
+                        .map((u, i) => (
+                          <PersonaUpdateBanner key={`${idx}-${i}`} summary={u.summary} />
+                        ))}
+                    </React.Fragment>
                   ))}
+
+                  {status === "streaming" && (
+                    <div className="flex items-center gap-2 text-foreground-muted text-xs">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      Thinking…
+                    </div>
+                  )}
+
+                  {error && (
+                    <p className="text-xs text-red-600">
+                      Error: {error.message ?? "something went wrong"}
+                    </p>
+                  )}
                 </div>
-              )}
 
-              {messages.map((m, idx) => (
-                <React.Fragment key={m.id}>
-                  <Bubble message={m} />
-                  {/* Show persona-update banner just before the next
-                      message after the change happened */}
-                  {personaUpdates
-                    .filter((u) => u.afterMessageCount === idx + 1)
-                    .map((u, i) => (
-                      <PersonaUpdateBanner key={`${idx}-${i}`} summary={u.summary} />
-                    ))}
-                </React.Fragment>
-              ))}
-
-              {status === "streaming" && (
-                <div className="flex items-center gap-2 text-foreground-muted text-xs">
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                  Thinking…
-                </div>
-              )}
-
-              {error && (
-                <p className="text-xs text-red-600">
-                  Error: {error.message ?? "something went wrong"}
-                </p>
-              )}
-            </div>
-
-            <form
-              onSubmit={submit}
-              className="border-t border-border p-3 flex items-center gap-2"
-            >
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask anything about Utah's resources…"
-                className="flex-1 h-10 rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-              />
-              <Button
-                type="submit"
-                size="icon"
-                disabled={!input.trim() || status === "streaming"}
-              >
-                <Send className="h-4 w-4" />
-              </Button>
-            </form>
+                <form
+                  onSubmit={submit}
+                  className="border-t border-border p-3 flex items-center gap-2"
+                >
+                  <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask anything about Utah's resources…"
+                    className="flex-1 h-10 rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  />
+                  <Button
+                    type="submit"
+                    size="icon"
+                    disabled={!input.trim() || status === "streaming"}
+                  >
+                    <Send className="h-4 w-4" />
+                  </Button>
+                </form>
+              </>
+            )}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>

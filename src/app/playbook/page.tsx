@@ -6,6 +6,7 @@
  */
 import { Suspense } from "react";
 import { Nav } from "@/components/nav";
+import { claudeEnabled } from "@/lib/claude";
 import { PersonaBar } from "@/components/playbook/persona-bar";
 import { ResumeBanner } from "@/components/playbook/resume-banner";
 import { StageCardLink } from "@/components/playbook/stage-card-link";
@@ -27,7 +28,7 @@ export default async function PlaybookLandingPage() {
     <>
       <Nav />
       <Suspense fallback={null}>
-        <PersonaBar />
+        <PersonaBar canInfer={claudeEnabled()} />
       </Suspense>
 
       <main className="flex flex-1 flex-col">
@@ -53,13 +54,8 @@ export default async function PlaybookLandingPage() {
             <p className="mt-6 max-w-2xl text-lg text-white/75 leading-relaxed">
               GOEO has codified Utah&apos;s entrepreneur journey into four
               lifecycle stages and{" "}
-              {`${totalSteps} concrete steps`}. Pick where you are;
-              we&apos;ll personalize each step for your sector, region,
-              community, and goal. Have a question along the way?{" "}
-              <span className="text-bright-green font-semibold">
-                Ask the Navigator
-              </span>{" "}
-              — your AI advisor lives in the bottom-right of every page.
+              {`${totalSteps} concrete steps`}. Choose your stage to see what
+              to do next. Set a profile to find programs that fit your business.
             </p>
 
             <Suspense fallback={null}>
@@ -92,10 +88,7 @@ export default async function PlaybookLandingPage() {
             </ul>
 
             <p className="mt-10 text-sm text-foreground-muted max-w-2xl leading-relaxed">
-              Every step page is written specifically for your business —
-              your sector, your community, your stage, your goal. Same
-              canonical guidance GOEO has been writing for years; new
-              language, customized to your situation.
+              Each step includes guidance from GOEO and links to relevant Utah programs.
             </p>
           </div>
         </section>

@@ -12,6 +12,7 @@
  * as "?" pills the user must confirm before saving (per Q11).
  */
 import { NextResponse } from "next/server";
+import { claudeEnabled, claudeUnavailable } from "@/lib/claude";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import {
@@ -106,6 +107,8 @@ function sanitize(raw: Inferred) {
 }
 
 export async function POST(req: Request) {
+  if (!claudeEnabled()) return claudeUnavailable();
+
   let body: z.infer<typeof BodySchema>;
   try {
     body = BodySchema.parse(await req.json());
@@ -116,14 +119,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: "ANTHROPIC_API_KEY not configured" },
-      { status: 500 }
-    );
-  }
-  const anthropic = new Anthropic({ apiKey });
+  const anthropic = new Anthropic();
 
   try {
     const resp = await anthropic.messages.create({
